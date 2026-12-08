@@ -358,7 +358,8 @@ export function CalculatorForm({
               id="loan-amount"
               name="loanAmount"
               type="text"
-              inputMode="decimal"
+              inputMode="numeric"
+              pattern="[0-9,]*"
               autoComplete="off"
               className="field-input"
               value={formState.loanAmount}

@@ -96,7 +96,7 @@ Where:
 
 | Field | Accepted Range | Rules |
 | --- | --- | --- |
-| **Loan amount** | `₹1,000` – `₹10,00,00,000` (`₹10 crore`) | Required, finite numeric value. Supports plain numbers and valid Indian/3-digit comma grouping (`5,00,000`). Rejects negatives and malformed strings (`500abc`, `1,23`, `5,,000`) instead of silently truncating with `parseFloat`. |
+| **Loan amount** | `₹1,000` – `₹10,00,00,000` (`₹10 crore`) | Required, numeric-only UI input (`inputMode="numeric"`, `0–9` digits; accepts pasted `₹`/comma-grouped integers like `₹5,00,000`). The validation layer also rejects negative or malformed strings (`500abc`, `1,23`, `5,,000`) instead of silently truncating with `parseFloat`. |
 | **Annual interest rate** | `0%` – `36%` (inclusive) | Required, finite numeric value. Accepts decimals (e.g., `8.5`, `8.75`). Rejects negative rates, rates above `36%`, and malformed strings. |
 | **Loan tenure** | `1–30 years` or `1–360 months` | Required positive whole number. Rejects `0`, negative numbers, decimals, and effective tenures above `360` months. |
 

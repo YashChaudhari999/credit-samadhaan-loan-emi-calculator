@@ -49,7 +49,10 @@ export function App() {
       : null;
 
   const handleLoanAmountChange = (value: string) => {
-    setFormState((prev) => ({ ...prev, loanAmount: value }));
+    const cleaned = value.replace(/[₹,\s]/g, "").replace(/\.00$/, "");
+    if (/^\d*$/.test(cleaned)) {
+      setFormState((prev) => ({ ...prev, loanAmount: cleaned }));
+    }
   };
 
   const handleLoanAmountSliderChange = (amount: number) => {

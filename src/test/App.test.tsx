@@ -77,11 +77,13 @@ describe("Loan EMI Calculator UI", () => {
 
     const amountInput = screen.getByLabelText(/loan amount/i);
     await user.clear(amountInput);
-    await user.type(amountInput, "-5000");
+    await user.type(amountInput, "500abc-");
 
+    // Non-numeric characters are rejected so only numeric digits remain
+    expect(amountInput).toHaveValue("500");
     expect(amountInput).toHaveAttribute("aria-invalid", "true");
     expect(
-      screen.getByText(/loan amount cannot be negative/i)
+      screen.getByText(/loan amount must be at least ₹1,000/i)
     ).toBeInTheDocument();
     expect(screen.queryByTestId("monthly-emi-value")).not.toBeInTheDocument();
 
