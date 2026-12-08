@@ -1,0 +1,158 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import App from "../App";
+
+describe("Loan EMI Calculator UI", () => {
+  it("renders default inputs and calculates accurate initial EMI outputs", () => {
+    render(<App />);
+
+    expect(
+      screen.getByRole("heading", { name: /loan emi calculator/i })
+    ).toBeInTheDocument();
+
+    expect(screen.getByLabelText(/loan amount/i)).toHaveValue("5,00,000");
+    expect(screen.getByLabelText(/annual interest rate/i)).toHaveValue("8.5");
+    expect(screen.getByLabelText(/loan tenure/i)).toHaveValue("5");
+    expect(screen.getByRole("button", { name: /^years$/i })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+
+    expect(screen.getByTestId("monthly-emi-value")).toHaveTextContent(
+      "₹10,258.27"
+    );
+    expect(screen.getByTestId("total-interest-value")).toHaveTextContent(
+      "₹1,15,495.94"
+    );
+    expect(screen.getByTestId("total-payment-value")).toHaveTextContent(
+      "₹6,15,495.94"
+    );
+  });
+
+  it("recalculates immediately when valid inputs and tenure unit are updated", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const amountInput = screen.getByLabelText(/loan amount/i);
+    const rateInput = screen.getByLabelText(/annual interest rate/i);
+    const tenureInput = screen.getByLabelText(/loan tenure/i);
+    const monthsButton = screen.getByRole("button", { name: /^months$/i });
+
+    await user.clear(amountInput);
+    await user.type(amountInput, "1000000");
+    await user.tab();
+    expect(amountInput).toHaveValue("10,00,000");
+
+    await user.clear(rateInput);
+    await user.type(rateInput, "10");
+
+    await user.click(monthsButton);
+    expect(monthsButton).toHaveAttribute("aria-pressed", "true");
+
+    await user.clear(tenureInput);
+    await user.type(tenureInput, "24");
+
+    expect(screen.getByTestId("monthly-emi-value")).toHaveTextContent(
+      "₹46,144.93"
+    );
+    expect(screen.getByTestId("total-interest-value")).toHaveTextContent(
+      "₹1,07,478.23"
+    );
+    expect(screen.getByTestId("total-payment-value")).toHaveTextContent(
+      "₹11,07,478.23"
+    );
+  });
+
+  it("displays accessible validation messages and hides results for invalid inputs", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const amountInput = screen.getByLabelText(/loan amount/i);
+    await user.clear(amountInput);
+    await user.type(amountInput, "-5000");
+
+    expect(amountInput).toHaveAttribute("aria-invalid", "true");
+    expect(
+      screen.getByText(/loan amount cannot be negative/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("monthly-emi-value")).not.toBeInTheDocument();
+
+    const rateInput = screen.getByLabelText(/annual interest rate/i);
+    await user.clear(rateInput);
+    await user.type(rateInput, "40");
+    expect(rateInput).toHaveAttribute("aria-invalid", "true");
+    expect(
+      screen.getByText(/interest rate cannot exceed 36%/i)
+    ).toBeInTheDocument();
+
+    const tenureInput = screen.getByLabelText(/loan tenure/i);
+    await user.clear(tenureInput);
+    await user.type(tenureInput, "0");
+    expect(tenureInput).toHaveAttribute("aria-invalid", "true");
+    expect(
+      screen.getByText(/loan tenure must be at least 1 year/i)
+    ).toBeInTheDocument();
+  });
+
+  it("resets all inputs and calculated results to defaults", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const amountInput = screen.getByLabelText(/loan amount/i);
+    const rateInput = screen.getByLabelText(/annual interest rate/i);
+    const tenureInput = screen.getByLabelText(/loan tenure/i);
+
+    await user.clear(amountInput);
+    await user.type(amountInput, "120000");
+    await user.clear(rateInput);
+    await user.type(rateInput, "0");
+    await user.click(screen.getByRole("button", { name: /^months$/i }));
+    await user.clear(tenureInput);
+    await user.type(tenureInput, "12");
+
+    expect(screen.getByTestId("monthly-emi-value")).toHaveTextContent(
+      "₹10,000.00"
+    );
+
+    const resetButton = screen.getByRole("button", { name: /reset/i });
+    await user.click(resetButton);
+
+    expect(amountInput).toHaveValue("5,00,000");
+    expect(rateInput).toHaveValue("8.5");
+    expect(tenureInput).toHaveValue("5");
+    expect(screen.getByRole("button", { name: /^years$/i })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    expect(screen.getByTestId("monthly-emi-value")).toHaveTextContent(
+      "₹10,258.27"
+    );
+  });
+
+  it("supports stepper controls and handles temporary empty inputs gracefully", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(
+      screen.getByRole("button", { name: /increase by ₹25,000/i })
+    );
+    expect(screen.getByLabelText(/loan amount/i)).toHaveValue("5,25,000");
+
+    await user.click(
+      screen.getByRole("button", { name: /increase by 0\.25%/i })
+    );
+    expect(screen.getByLabelText(/annual interest rate/i)).toHaveValue("8.75");
+
+    await user.click(
+      screen.getByRole("button", { name: /decrease by 1 year/i })
+    );
+    expect(screen.getByLabelText(/loan tenure/i)).toHaveValue("4");
+
+    const amountInput = screen.getByLabelText(/loan amount/i);
+    await user.clear(amountInput);
+    expect(amountInput).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText(/loan amount is required/i)).toBeInTheDocument();
+    expect(screen.queryByTestId("monthly-emi-value")).not.toBeInTheDocument();
+  });
+});
