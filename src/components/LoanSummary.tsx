@@ -45,7 +45,6 @@ export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
       : [];
 
   const formattedPrincipal = result ? formatINR(result.principal) : "";
-  const isLongSummary = formattedPrincipal.length >= 14;
   const tenureSummary = result
     ? getTenureSummaryParts(result.tenureMonths, tenureUnit)
     : null;
@@ -57,15 +56,11 @@ export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
       </h2>
 
       {result ? (
-        <dl
-          className={`summary-columns ${
-            isLongSummary ? "summary-columns--wide" : ""
-          }`}
-        >
+        <dl className="summary-columns">
           <div className="summary-column">
             <dt className="summary-term">Principal</dt>
             <dd
-              className="summary-detail summary-detail--nowrap"
+              className="summary-detail"
               data-testid="summary-principal"
             >
               {formattedPrincipal}
@@ -74,7 +69,7 @@ export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
           <div className="summary-column">
             <dt className="summary-term">Annual rate</dt>
             <dd
-              className="summary-detail summary-detail--nowrap"
+              className="summary-detail"
               data-testid="summary-rate"
             >
               {result.annualRate}% p.a.
@@ -83,18 +78,11 @@ export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
           <div className="summary-column">
             <dt className="summary-term">Tenure</dt>
             <dd
-              className="summary-detail summary-detail--tenure"
+              className="summary-detail"
               data-testid="summary-tenure"
             >
-              <span className="summary-phrase">{tenureSummary?.primary}</span>
-              {tenureSummary?.secondary && (
-                <>
-                  {" "}
-                  <span className="summary-phrase">
-                    {tenureSummary.secondary}
-                  </span>
-                </>
-              )}
+              {tenureSummary?.primary}
+              {tenureSummary?.secondary ? ` ${tenureSummary.secondary}` : ""}
             </dd>
           </div>
         </dl>
