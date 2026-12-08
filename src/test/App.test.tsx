@@ -10,6 +10,10 @@ describe("Loan EMI Calculator UI", () => {
     expect(
       screen.getByRole("heading", { name: /loan emi calculator/i })
     ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/frontend assessment project for credit samadhaan/i)
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
     expect(screen.getByText(/yash chaudhari/i)).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /github repository/i })
