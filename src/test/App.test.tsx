@@ -227,5 +227,12 @@ describe("Loan EMI Calculator UI", () => {
     const totalPayment = screen.getByTestId("total-payment-value");
     expect(totalPayment).toHaveTextContent("₹1,08,00,25,824.58");
     expect(totalPayment.closest(".kpi-grid")).toHaveClass("kpi-grid--stacked");
+
+    await user.click(screen.getByRole("button", { name: /^months$/i }));
+    await user.clear(tenureInput);
+    await user.type(tenureInput, "360");
+    expect(screen.getByTestId("summary-tenure")).toHaveTextContent(
+      "360 months (30 years)"
+    );
   });
 });

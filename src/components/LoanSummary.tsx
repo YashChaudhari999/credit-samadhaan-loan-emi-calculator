@@ -9,7 +9,10 @@ interface LoanSummaryProps {
   tenureUnit: TenureUnit;
 }
 
-function formatTenureSummary(tenureMonths: number, unit: TenureUnit): string {
+function getTenureSummaryParts(
+  tenureMonths: number,
+  unit: TenureUnit
+): { primary: string; secondary: string | null } {
   const monthsText = `${tenureMonths} ${
     tenureMonths === 1 ? "month" : "months"
   }`;
@@ -17,15 +20,16 @@ function formatTenureSummary(tenureMonths: number, unit: TenureUnit): string {
   if (unit === "years") {
     const years = tenureMonths / 12;
     const yearsText = `${years} ${years === 1 ? "year" : "years"}`;
-    return `${yearsText} (${monthsText})`;
+    return { primary: yearsText, secondary: `(${monthsText})` };
   }
 
   if (tenureMonths >= 12 && tenureMonths % 12 === 0) {
     const years = tenureMonths / 12;
-    return `${monthsText} (${years} ${years === 1 ? "year" : "years"})`;
+    const yearsText = `${years} ${years === 1 ? "year" : "years"}`;
+    return { primary: monthsText, secondary: `(${yearsText})` };
   }
 
-  return monthsText;
+  return { primary: monthsText, secondary: null };
 }
 
 export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
@@ -42,6 +46,9 @@ export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
 
   const formattedPrincipal = result ? formatINR(result.principal) : "";
   const isLongSummary = formattedPrincipal.length >= 14;
+  const tenureSummary = result
+    ? getTenureSummaryParts(result.tenureMonths, tenureUnit)
+    : null;
 
   return (
     <section className="summary-band" aria-labelledby="summary-heading">
@@ -75,8 +82,19 @@ export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
           </div>
           <div className="summary-column">
             <dt className="summary-term">Tenure</dt>
-            <dd className="summary-detail" data-testid="summary-tenure">
-              {formatTenureSummary(result.tenureMonths, tenureUnit)}
+            <dd
+              className="summary-detail summary-detail--tenure"
+              data-testid="summary-tenure"
+            >
+              <span className="summary-phrase">{tenureSummary?.primary}</span>
+              {tenureSummary?.secondary && (
+                <>
+                  {" "}
+                  <span className="summary-phrase">
+                    {tenureSummary.secondary}
+                  </span>
+                </>
+              )}
             </dd>
           </div>
         </dl>
