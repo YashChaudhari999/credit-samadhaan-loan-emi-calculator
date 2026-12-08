@@ -1,8 +1,5 @@
 import { AlertCircle, Minus, Plus, RotateCcw } from "lucide-react";
 import {
-  DEFAULT_INTEREST_RATE,
-  DEFAULT_LOAN_AMOUNT,
-  DEFAULT_TENURE_VALUE,
   MAX_INTEREST_RATE,
   MAX_LOAN_AMOUNT,
   MAX_TENURE_MONTHS,
@@ -19,6 +16,7 @@ import {
   formatINR,
   formatIndianMagnitude,
   formatIndianNumber,
+  parseLoanAmountString,
 } from "../utils/currency";
 import { convertTenureToMonths } from "../utils/emi";
 import { getLoanAmountStep } from "../utils/validation";
@@ -98,32 +96,49 @@ export function CalculatorForm({
   onTenureStep,
   onReset,
 }: CalculatorFormProps) {
-  const validAmount =
+  const parsedAmountOrNull = parseLoanAmountString(formState.loanAmount);
+  const sliderAmount =
     validation.loanAmount.isValid && validation.loanAmount.value !== null
       ? validation.loanAmount.value
-      : DEFAULT_LOAN_AMOUNT;
+      : parsedAmountOrNull !== null
+        ? Math.min(MAX_LOAN_AMOUNT, Math.max(MIN_LOAN_AMOUNT, parsedAmountOrNull))
+        : MIN_LOAN_AMOUNT;
+  const amountSliderPos = amountToSliderPosition(sliderAmount);
+  const amountSliderPercent = (amountSliderPos / SLIDER_MAX_TICKS) * 100;
+
   const loanMagnitude =
     validation.loanAmount.isValid && validation.loanAmount.value !== null
       ? formatIndianMagnitude(validation.loanAmount.value)
       : "";
-  const amountSliderPos = amountToSliderPosition(validAmount);
 
-  const validRate =
+  const parsedRateRaw = Number(formState.annualRate.trim());
+  const sliderRate =
     validation.annualRate.isValid && validation.annualRate.value !== null
       ? validation.annualRate.value
-      : DEFAULT_INTEREST_RATE;
+      : formState.annualRate.trim() !== "" && Number.isFinite(parsedRateRaw)
+        ? Math.min(MAX_INTEREST_RATE, Math.max(MIN_INTEREST_RATE, parsedRateRaw))
+        : MIN_INTEREST_RATE;
+  const rateSliderPercent = (sliderRate / MAX_INTEREST_RATE) * 100;
 
   const maxTenureForUnit =
     formState.tenureUnit === "years" ? MAX_TENURE_YEARS : MAX_TENURE_MONTHS;
   const minTenureForUnit =
     formState.tenureUnit === "years" ? MIN_TENURE_YEARS : MIN_TENURE_MONTHS;
 
-  const validTenure =
+  const parsedTenureRaw = Number(formState.tenure.trim());
+  const sliderTenure =
     validation.tenure.isValid && validation.tenure.value !== null
       ? validation.tenure.value
-      : formState.tenureUnit === "years"
-        ? DEFAULT_TENURE_VALUE
-        : 60;
+      : formState.tenure.trim() !== "" && Number.isFinite(parsedTenureRaw)
+        ? Math.min(
+            maxTenureForUnit,
+            Math.max(minTenureForUnit, Math.round(parsedTenureRaw))
+          )
+        : minTenureForUnit;
+  const tenureSliderPercent =
+    ((sliderTenure - minTenureForUnit) /
+      (maxTenureForUnit - minTenureForUnit)) *
+    100;
 
   const isAmountAtMin =
     validation.loanAmount.isValid &&
@@ -176,13 +191,10 @@ export function CalculatorForm({
     : "loan-tenure-hint";
 
   const getTenureHint = (): string => {
-    const baseRange =
-      formState.tenureUnit === "years"
-        ? "1 to 30 years (up to 360 months)"
-        : "1 to 360 months (up to 30 years)";
-
     if (!validation.tenure.isValid || validation.tenure.value === null) {
-      return baseRange;
+      return formState.tenureUnit === "years"
+        ? "Whole years from 1 to 30 (max 360 months)"
+        : "Whole months from 1 to 360 (max 30 years)";
     }
 
     const totalMonths = convertTenureToMonths(
@@ -191,19 +203,19 @@ export function CalculatorForm({
     );
 
     if (formState.tenureUnit === "years") {
-      return `${baseRange}, equal to ${totalMonths} months`;
+      return `Equals ${totalMonths} monthly instalments`;
     }
 
     if (totalMonths >= 12) {
-      return `${baseRange}, equal to ${formatMonthsToYearsText(totalMonths)}`;
+      return `Equals ${formatMonthsToYearsText(totalMonths)}`;
     }
 
-    return baseRange;
+    return `${totalMonths} ${totalMonths === 1 ? "month" : "months"} total`;
   };
 
   return (
     <section
-      className="inputs-panel"
+      className="panel inputs-panel"
       aria-labelledby="calculator-inputs-heading"
     >
       <div className="panel-header">
@@ -212,7 +224,7 @@ export function CalculatorForm({
             Loan parameters
           </h2>
           <p className="panel-subtitle">
-            Type values directly or use the scales to compare scenarios.
+            Enter exact figures or adjust the controls below.
           </p>
         </div>
         <button
@@ -231,6 +243,7 @@ export function CalculatorForm({
         onSubmit={(event) => event.preventDefault()}
         noValidate
       >
+        {/* Loan Amount */}
         <div className="form-field">
           <div className="field-label-row">
             <label htmlFor="loan-amount" className="field-label">
@@ -244,11 +257,11 @@ export function CalculatorForm({
           </div>
 
           <div
-            className={`input-well ${
-              validation.loanAmount.error ? "input-well--invalid" : ""
+            className={`input-control ${
+              validation.loanAmount.error ? "input-control--invalid" : ""
             }`}
           >
-            <span className="input-affix input-affix--prefix" aria-hidden="true">
+            <span className="input-symbol" aria-hidden="true">
               ₹
             </span>
             <input
@@ -275,7 +288,7 @@ export function CalculatorForm({
                   decreaseAmountStep
                 )}`}
               >
-                <Minus size={15} aria-hidden="true" />
+                <Minus size={14} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -286,12 +299,16 @@ export function CalculatorForm({
                   increaseAmountStep
                 )}`}
               >
-                <Plus size={15} aria-hidden="true" />
+                <Plus size={14} aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <div className="range-block">
+          <div
+            className={`range-block ${
+              !validation.loanAmount.isValid ? "range-block--muted" : ""
+            }`}
+          >
             <input
               type="range"
               className="range-slider"
@@ -305,26 +322,19 @@ export function CalculatorForm({
                 )
               }
               style={{
-                background: `linear-gradient(to right, var(--accent-teal) ${
-                  (amountSliderPos / SLIDER_MAX_TICKS) * 100
-                }%, var(--rule-line) ${
-                  (amountSliderPos / SLIDER_MAX_TICKS) * 100
-                }%)`,
+                background: `linear-gradient(to right, var(--accent-teal) ${amountSliderPercent}%, var(--rule-line) ${amountSliderPercent}%)`,
               }}
               aria-label="Borrowing scale"
-              aria-valuetext={formatINR(validAmount)}
+              aria-valuetext={formatINR(sliderAmount)}
             />
-            <div className="range-ticks" aria-hidden="true">
+            <div
+              id="loan-amount-hint"
+              className="range-bounds"
+            >
               <span>₹1,000</span>
-              <span>₹5 Lakh</span>
-              <span>₹1 Crore</span>
-              <span>₹10 Crore</span>
+              <span>₹10,00,00,000 (₹10 Cr)</span>
             </div>
           </div>
-
-          <p id="loan-amount-hint" className="field-hint">
-            Between ₹1,000 and ₹10,00,00,000 (₹10 crore)
-          </p>
 
           {validation.loanAmount.error && (
             <p id="loan-amount-error" className="field-error" role="alert">
@@ -334,6 +344,7 @@ export function CalculatorForm({
           )}
         </div>
 
+        {/* Annual Interest Rate */}
         <div className="form-field">
           <div className="field-label-row">
             <label htmlFor="interest-rate" className="field-label">
@@ -343,8 +354,8 @@ export function CalculatorForm({
           </div>
 
           <div
-            className={`input-well ${
-              validation.annualRate.error ? "input-well--invalid" : ""
+            className={`input-control ${
+              validation.annualRate.error ? "input-control--invalid" : ""
             }`}
           >
             <input
@@ -359,7 +370,7 @@ export function CalculatorForm({
               aria-invalid={!validation.annualRate.isValid}
               aria-describedby={interestRateDescribedBy}
             />
-            <span className="input-affix input-affix--suffix" aria-hidden="true">
+            <span className="input-unit" aria-hidden="true">
               %
             </span>
             <div className="stepper-group">
@@ -370,7 +381,7 @@ export function CalculatorForm({
                 disabled={isRateAtMin}
                 aria-label="Decrease by 0.25%"
               >
-                <Minus size={15} aria-hidden="true" />
+                <Minus size={14} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -379,41 +390,35 @@ export function CalculatorForm({
                 disabled={isRateAtMax}
                 aria-label="Increase by 0.25%"
               >
-                <Plus size={15} aria-hidden="true" />
+                <Plus size={14} aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <div className="range-block">
+          <div
+            className={`range-block ${
+              !validation.annualRate.isValid ? "range-block--muted" : ""
+            }`}
+          >
             <input
               type="range"
               className="range-slider"
               min={MIN_INTEREST_RATE}
               max={MAX_INTEREST_RATE}
               step={0.25}
-              value={validRate}
+              value={sliderRate}
               onChange={(event) => onAnnualRateChange(event.target.value)}
               style={{
-                background: `linear-gradient(to right, var(--accent-teal) ${
-                  (validRate / MAX_INTEREST_RATE) * 100
-                }%, var(--rule-line) ${
-                  (validRate / MAX_INTEREST_RATE) * 100
-                }%)`,
+                background: `linear-gradient(to right, var(--accent-teal) ${rateSliderPercent}%, var(--rule-line) ${rateSliderPercent}%)`,
               }}
               aria-label="Percentage scale"
-              aria-valuetext={`${validRate}%`}
+              aria-valuetext={`${sliderRate}%`}
             />
-            <div className="range-ticks" aria-hidden="true">
+            <div id="interest-rate-hint" className="range-bounds">
               <span>0%</span>
-              <span>12%</span>
-              <span>24%</span>
-              <span>36%</span>
+              <span>Up to 36% (decimals supported)</span>
             </div>
           </div>
-
-          <p id="interest-rate-hint" className="field-hint">
-            0% to 36% per annum (supports decimals like 8.50%)
-          </p>
 
           {validation.annualRate.error && (
             <p id="interest-rate-error" className="field-error" role="alert">
@@ -423,6 +428,7 @@ export function CalculatorForm({
           )}
         </div>
 
+        {/* Loan Tenure */}
         <div className="form-field">
           <div className="field-label-row field-label-row--wrap">
             <label htmlFor="loan-tenure" className="field-label">
@@ -458,8 +464,8 @@ export function CalculatorForm({
           </div>
 
           <div
-            className={`input-well ${
-              validation.tenure.error ? "input-well--invalid" : ""
+            className={`input-control ${
+              validation.tenure.error ? "input-control--invalid" : ""
             }`}
           >
             <input
@@ -474,8 +480,8 @@ export function CalculatorForm({
               aria-invalid={!validation.tenure.isValid}
               aria-describedby={tenureDescribedBy}
             />
-            <span className="input-affix input-affix--suffix" aria-hidden="true">
-              {formState.tenureUnit === "years" ? "yrs" : "mos"}
+            <span className="input-unit" aria-hidden="true">
+              {formState.tenureUnit}
             </span>
             <div className="stepper-group">
               <button
@@ -485,7 +491,7 @@ export function CalculatorForm({
                 disabled={isTenureAtMin}
                 aria-label={`Decrease by 1 ${tenureUnitSingular}`}
               >
-                <Minus size={15} aria-hidden="true" />
+                <Minus size={14} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -494,47 +500,38 @@ export function CalculatorForm({
                 disabled={isTenureAtMax}
                 aria-label={`Increase by 1 ${tenureUnitSingular}`}
               >
-                <Plus size={15} aria-hidden="true" />
+                <Plus size={14} aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <div className="range-block">
+          <div
+            className={`range-block ${
+              !validation.tenure.isValid ? "range-block--muted" : ""
+            }`}
+          >
             <input
               type="range"
               className="range-slider"
               min={minTenureForUnit}
               max={maxTenureForUnit}
               step={1}
-              value={Math.min(maxTenureForUnit, Math.max(minTenureForUnit, validTenure))}
+              value={sliderTenure}
               onChange={(event) => onTenureChange(event.target.value)}
               style={{
-                background: `linear-gradient(to right, var(--accent-teal) ${
-                  ((Math.min(maxTenureForUnit, Math.max(minTenureForUnit, validTenure)) -
-                    minTenureForUnit) /
-                    (maxTenureForUnit - minTenureForUnit)) *
-                  100
-                }%, var(--rule-line) ${
-                  ((Math.min(maxTenureForUnit, Math.max(minTenureForUnit, validTenure)) -
-                    minTenureForUnit) /
-                    (maxTenureForUnit - minTenureForUnit)) *
-                  100
-                }%)`,
+                background: `linear-gradient(to right, var(--accent-teal) ${tenureSliderPercent}%, var(--rule-line) ${tenureSliderPercent}%)`,
               }}
               aria-label="Duration scale"
-              aria-valuetext={`${validTenure} ${formState.tenureUnit}`}
+              aria-valuetext={`${sliderTenure} ${formState.tenureUnit}`}
             />
-            <div className="range-ticks" aria-hidden="true">
-              <span>{formState.tenureUnit === "years" ? "1 yr" : "1 mo"}</span>
-              <span>{formState.tenureUnit === "years" ? "10 yrs" : "120 mos"}</span>
-              <span>{formState.tenureUnit === "years" ? "20 yrs" : "240 mos"}</span>
-              <span>{formState.tenureUnit === "years" ? "30 yrs" : "360 mos"}</span>
+            <div className="range-bounds">
+              <span>{formState.tenureUnit === "years" ? "1 year" : "1 month"}</span>
+              <span id="loan-tenure-hint">{getTenureHint()}</span>
+              <span>
+                {formState.tenureUnit === "years" ? "30 years" : "360 months"}
+              </span>
             </div>
           </div>
-
-          <p id="loan-tenure-hint" className="field-hint">
-            {getTenureHint()}
-          </p>
 
           {validation.tenure.error && (
             <p id="loan-tenure-error" className="field-error" role="alert">

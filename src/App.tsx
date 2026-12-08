@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { CalculatorForm } from "./components/CalculatorForm";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
@@ -27,6 +26,7 @@ import {
   validateCalculatorInputs,
   validateLoanAmount,
 } from "./utils/validation";
+import { useState } from "react";
 
 export function App() {
   const [formState, setFormState] = useState<CalculatorFormState>(() =>
@@ -174,26 +174,24 @@ export function App() {
 
       <main className="main-content">
         <div className="container">
-          <div className="workbench">
-            <div className="workbench-inputs">
-              <CalculatorForm
-                formState={formState}
-                validation={validation}
-                onLoanAmountChange={handleLoanAmountChange}
-                onLoanAmountSliderChange={handleLoanAmountSliderChange}
-                onLoanAmountFocus={handleLoanAmountFocus}
-                onLoanAmountBlur={handleLoanAmountBlur}
-                onLoanAmountStep={handleLoanAmountStep}
-                onAnnualRateChange={handleAnnualRateChange}
-                onAnnualRateStep={handleAnnualRateStep}
-                onTenureChange={handleTenureChange}
-                onTenureUnitChange={handleTenureUnitChange}
-                onTenureStep={handleTenureStep}
-                onReset={handleReset}
-              />
-            </div>
+          <div className="calculator-grid">
+            <CalculatorForm
+              formState={formState}
+              validation={validation}
+              onLoanAmountChange={handleLoanAmountChange}
+              onLoanAmountSliderChange={handleLoanAmountSliderChange}
+              onLoanAmountFocus={handleLoanAmountFocus}
+              onLoanAmountBlur={handleLoanAmountBlur}
+              onLoanAmountStep={handleLoanAmountStep}
+              onAnnualRateChange={handleAnnualRateChange}
+              onAnnualRateStep={handleAnnualRateStep}
+              onTenureChange={handleTenureChange}
+              onTenureUnitChange={handleTenureUnitChange}
+              onTenureStep={handleTenureStep}
+              onReset={handleReset}
+            />
 
-            <div className="workbench-statement">
+            <div className="statement-panel">
               <ResultCards result={result} validation={validation} />
               <LoanSummary result={result} tenureUnit={formState.tenureUnit} />
             </div>

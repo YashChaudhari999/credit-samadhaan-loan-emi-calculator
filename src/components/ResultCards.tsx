@@ -10,9 +10,6 @@ interface ResultCardsProps {
   validation: CalculatorValidationResult;
 }
 
-const DONUT_RADIUS = 50;
-const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
-
 export function ResultCards({ result, validation }: ResultCardsProps) {
   if (!result || !validation.isValid) {
     const invalidFields: string[] = [];
@@ -22,36 +19,35 @@ export function ResultCards({ result, validation }: ResultCardsProps) {
 
     return (
       <section
-        className="statement-section"
+        className="statement-band statement-band--empty"
         aria-labelledby="results-heading"
       >
-        <div className="statement-empty" role="status" aria-live="polite">
-          <div className="empty-banner">
+        <div className="empty-state" role="status" aria-live="polite">
+          <div className="empty-header">
             <span className="empty-icon" aria-hidden="true">
               <AlertTriangle size={18} />
             </span>
             <div>
               <h2 id="results-heading" className="empty-title">
-                Enter valid {invalidFields.join(" and ")} to calculate EMI
+                Enter valid {invalidFields.join(" and ")} to view EMI
               </h2>
               <p className="empty-description">
-                Results pause until the highlighted{" "}
-                {invalidFields.length === 1 ? "field meets" : "fields meet"} the
-                supported limits.
+                Calculation pauses until all inputs fall within the supported
+                range.
               </p>
             </div>
           </div>
 
-          <div className="empty-ledger" aria-hidden="true">
-            <div className="empty-ledger-row">
+          <div className="empty-rows" aria-hidden="true">
+            <div className="empty-row">
               <span>Monthly EMI</span>
               <strong>—</strong>
             </div>
-            <div className="empty-ledger-row">
+            <div className="empty-row">
               <span>Total Interest</span>
               <strong>—</strong>
             </div>
-            <div className="empty-ledger-row">
+            <div className="empty-row">
               <span>Total Payment</span>
               <strong>—</strong>
             </div>
@@ -67,136 +63,98 @@ export function ResultCards({ result, validation }: ResultCardsProps) {
       : 100;
   const interestShare = Math.max(0, 100 - principalShare);
 
-  const principalArc = (principalShare / 100) * DONUT_CIRCUMFERENCE;
-  const interestArc = Math.max(0, DONUT_CIRCUMFERENCE - principalArc);
-
   return (
-    <section className="statement-section" aria-labelledby="results-heading">
-      <div className="emi-plaque" aria-live="polite">
-        <div className="emi-plaque-header">
-          <h2 id="results-heading" className="emi-plaque-label">
+    <section className="statement-band" aria-labelledby="results-heading">
+      {/* Band 1: Commanding Monthly EMI Focal Banner */}
+      <div className="emi-banner" aria-live="polite">
+        <div className="emi-banner-top">
+          <h2 id="results-heading" className="emi-banner-label">
             Monthly EMI
           </h2>
-          <span className="emi-plaque-icon" aria-hidden="true">
+          <span className="emi-banner-icon" aria-hidden="true">
             <IndianRupee size={16} />
           </span>
         </div>
 
-        <p className="emi-plaque-amount" data-testid="monthly-emi-value">
+        <p className="emi-banner-amount" data-testid="monthly-emi-value">
           {formatINR(result.monthlyEmi)}
         </p>
 
-        <p className="emi-plaque-caption">
-          Due every month across {result.tenureMonths}{" "}
-          {result.tenureMonths === 1 ? "instalment" : "instalments"}
+        <p className="emi-banner-caption">
+          Monthly instalment across {result.tenureMonths}{" "}
+          {result.tenureMonths === 1 ? "month" : "months"}
         </p>
       </div>
 
-      <div className="breakdown-grid">
-        <div className="donut-wrapper">
-          <svg
-            className="donut-svg"
-            viewBox="0 0 132 132"
-            role="img"
-            aria-label={`Repayment split: ${principalShare.toFixed(
-              1
-            )}% principal and ${interestShare.toFixed(1)}% total interest`}
+      {/* Band 2: Clean Open Two-Column Financial KPIs */}
+      <div className="kpi-pair">
+        <article className="kpi-item">
+          <h3 className="kpi-label">Total Interest</h3>
+          <p
+            className="kpi-value kpi-value--teal"
+            data-testid="total-interest-value"
           >
-            <circle
-              cx="66"
-              cy="66"
-              r={DONUT_RADIUS}
-              fill="none"
-              stroke="var(--rule-line)"
-              strokeWidth="14"
-            />
-            <circle
-              cx="66"
-              cy="66"
-              r={DONUT_RADIUS}
-              fill="none"
-              stroke="var(--ink-navy)"
-              strokeWidth="14"
-              strokeDasharray={`${principalArc} ${DONUT_CIRCUMFERENCE}`}
-              strokeDashoffset={0}
-              transform="rotate(-90 66 66)"
-            />
-            {interestArc > 0.01 && (
-              <circle
-                cx="66"
-                cy="66"
-                r={DONUT_RADIUS}
-                fill="none"
-                stroke="var(--accent-teal)"
-                strokeWidth="14"
-                strokeDasharray={`${interestArc} ${DONUT_CIRCUMFERENCE}`}
-                strokeDashoffset={-principalArc}
-                transform="rotate(-90 66 66)"
-              />
-            )}
-            <text
-              x="66"
-              y="62"
-              textAnchor="middle"
-              className="donut-center-value"
-            >
-              {interestShare.toFixed(1)}%
-            </text>
-            <text
-              x="66"
-              y="79"
-              textAnchor="middle"
-              className="donut-center-label"
-            >
-              interest
-            </text>
-          </svg>
+            {formatINR(result.totalInterest)}
+          </p>
+          <p className="kpi-sub">{interestShare.toFixed(1)}% of total payment</p>
+        </article>
+
+        <article className="kpi-item">
+          <h3 className="kpi-label">Total Payment</h3>
+          <p className="kpi-value" data-testid="total-payment-value">
+            {formatINR(result.totalPayment)}
+          </p>
+          <p className="kpi-sub">Principal plus total interest</p>
+        </article>
+      </div>
+
+      {/* Band 3: Sleek Repayment Split Bar */}
+      <div className="split-meter">
+        <div
+          className="split-track"
+          role="img"
+          aria-label={`Principal accounts for ${principalShare.toFixed(
+            1
+          )}% and interest accounts for ${interestShare.toFixed(
+            1
+          )}% of total repayment`}
+        >
+          <div
+            className="split-principal"
+            style={{ width: `${principalShare}%` }}
+          />
+          <div
+            className="split-interest"
+            style={{ width: `${interestShare}%` }}
+          />
         </div>
 
-        <div className="accounting-ledger">
-          <article className="accounting-row">
-            <div className="accounting-key">
-              <span
-                className="legend-swatch legend-swatch--principal"
-                aria-hidden="true"
-              />
-              <span>Principal</span>
-            </div>
-            <p className="accounting-value">{formatINR(result.principal)}</p>
-          </article>
+        <div className="split-legend">
+          <div className="split-legend-item">
+            <span
+              className="legend-dot legend-dot--principal"
+              aria-hidden="true"
+            />
+            <span className="split-legend-label">
+              Principal ({principalShare.toFixed(1)}%)
+            </span>
+            <span className="split-legend-amount">
+              {formatINR(result.principal)}
+            </span>
+          </div>
 
-          <article className="accounting-row">
-            <div className="accounting-key">
-              <span
-                className="legend-swatch legend-swatch--interest"
-                aria-hidden="true"
-              />
-              <div>
-                <h3>Total Interest</h3>
-                <span className="accounting-sub">
-                  {interestShare.toFixed(1)}% of total
-                </span>
-              </div>
-            </div>
-            <p
-              className="accounting-value accounting-value--teal"
-              data-testid="total-interest-value"
-            >
+          <div className="split-legend-item">
+            <span
+              className="legend-dot legend-dot--interest"
+              aria-hidden="true"
+            />
+            <span className="split-legend-label">
+              Interest ({interestShare.toFixed(1)}%)
+            </span>
+            <span className="split-legend-amount">
               {formatINR(result.totalInterest)}
-            </p>
-          </article>
-
-          <article className="accounting-row accounting-row--total">
-            <div className="accounting-key">
-              <h3>Total Payment</h3>
-            </div>
-            <p
-              className="accounting-value accounting-value--total"
-              data-testid="total-payment-value"
-            >
-              {formatINR(result.totalPayment)}
-            </p>
-          </article>
+            </span>
+          </div>
         </div>
       </div>
     </section>

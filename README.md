@@ -26,12 +26,12 @@ src/
   components/
     CalculatorForm.tsx   # Controlled inputs, synced range scales, unit toggle, steppers, and reset
     Footer.tsx           # Estimate disclaimer and project attribution
-    Header.tsx           # Architectural navy canopy header with title and subtitle
-    LoanSummary.tsx      # Principal/rate/tenure summary and calculation assumptions
-    ResultCards.tsx      # Monthly EMI statement plaque, SVG ring chart, and accounting ledger
+    Header.tsx           # Compact top header with title, subtitle, and attribution
+    LoanSummary.tsx      # Unboxed principal/rate/tenure summary and calculation assumptions
+    ResultCards.tsx      # Monthly EMI focal banner, KPI pair, and repayment split bar
   styles/
-    calculator.css       # Overlapping split-workbench layout, sliders, donut, and mobile tuning
-    global.css           # Design tokens, Fraunces + Plus Jakarta Sans typography, and focus styles
+    calculator.css       # Two-panel layout, range sliders, statement bands, and mobile tuning
+    global.css           # Design tokens, Manrope typography, reset, and focus styles
   test/
     App.test.tsx         # Component and user-interaction tests
     currency.test.ts     # INR formatting and strict currency string parsing tests
