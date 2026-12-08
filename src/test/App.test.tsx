@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import App from "../App";
@@ -161,5 +161,9 @@ describe("Loan EMI Calculator UI", () => {
     expect(amountInput).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByText(/loan amount is required/i)).toBeInTheDocument();
     expect(screen.queryByTestId("monthly-emi-value")).not.toBeInTheDocument();
+
+    const rateSlider = screen.getByRole("slider", { name: /percentage scale/i });
+    fireEvent.change(rateSlider, { target: { value: "10" } });
+    expect(screen.getByLabelText(/annual interest rate/i)).toHaveValue("10");
   });
 });

@@ -10,6 +10,9 @@ interface ResultCardsProps {
   validation: CalculatorValidationResult;
 }
 
+const DONUT_RADIUS = 50;
+const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
+
 export function ResultCards({ result, validation }: ResultCardsProps) {
   if (!result || !validation.isValid) {
     const invalidFields: string[] = [];
@@ -19,33 +22,22 @@ export function ResultCards({ result, validation }: ResultCardsProps) {
 
     return (
       <section
-        className="sheet statement-sheet"
+        className="statement-section"
         aria-labelledby="results-heading"
       >
-        <div className="sheet-header">
-          <div>
-            <h2 id="results-heading" className="sheet-title">
-              Repayment breakdown
-            </h2>
-            <p className="sheet-subtitle">
-              Figures update live as soon as all inputs are valid.
-            </p>
-          </div>
-        </div>
-
         <div className="statement-empty" role="status" aria-live="polite">
           <div className="empty-banner">
             <span className="empty-icon" aria-hidden="true">
               <AlertTriangle size={18} />
             </span>
             <div>
-              <h3 className="empty-title">
+              <h2 id="results-heading" className="empty-title">
                 Enter valid {invalidFields.join(" and ")} to calculate EMI
-              </h3>
+              </h2>
               <p className="empty-description">
-                Calculation is paused until the highlighted{" "}
+                Results pause until the highlighted{" "}
                 {invalidFields.length === 1 ? "field meets" : "fields meet"} the
-                allowed range.
+                supported limits.
               </p>
             </div>
           </div>
@@ -75,104 +67,136 @@ export function ResultCards({ result, validation }: ResultCardsProps) {
       : 100;
   const interestShare = Math.max(0, 100 - principalShare);
 
+  const principalArc = (principalShare / 100) * DONUT_CIRCUMFERENCE;
+  const interestArc = Math.max(0, DONUT_CIRCUMFERENCE - principalArc);
+
   return (
-    <section
-      className="sheet statement-sheet"
-      aria-labelledby="results-heading"
-    >
-      <div className="statement-hero" aria-live="polite">
-        <div className="statement-hero-top">
-          <h2 id="results-heading" className="statement-hero-label">
+    <section className="statement-section" aria-labelledby="results-heading">
+      <div className="emi-plaque" aria-live="polite">
+        <div className="emi-plaque-header">
+          <h2 id="results-heading" className="emi-plaque-label">
             Monthly EMI
           </h2>
-          <span className="statement-hero-badge" aria-hidden="true">
+          <span className="emi-plaque-icon" aria-hidden="true">
             <IndianRupee size={16} />
           </span>
         </div>
 
-        <p
-          className="statement-hero-amount"
-          data-testid="monthly-emi-value"
-        >
+        <p className="emi-plaque-amount" data-testid="monthly-emi-value">
           {formatINR(result.monthlyEmi)}
         </p>
 
-        <p className="statement-hero-caption">
-          Payable monthly across {result.tenureMonths}{" "}
+        <p className="emi-plaque-caption">
+          Due every month across {result.tenureMonths}{" "}
           {result.tenureMonths === 1 ? "instalment" : "instalments"}
         </p>
       </div>
 
-      <div className="ledger-metrics">
-        <article className="ledger-cell ledger-cell--interest">
-          <h3 className="ledger-label">Total Interest</h3>
-          <p
-            className="ledger-amount ledger-amount--teal"
-            data-testid="total-interest-value"
+      <div className="breakdown-grid">
+        <div className="donut-wrapper">
+          <svg
+            className="donut-svg"
+            viewBox="0 0 132 132"
+            role="img"
+            aria-label={`Repayment split: ${principalShare.toFixed(
+              1
+            )}% principal and ${interestShare.toFixed(1)}% total interest`}
           >
-            {formatINR(result.totalInterest)}
-          </p>
-          <p className="ledger-meta">
-            {interestShare.toFixed(1)}% of total repayment
-          </p>
-        </article>
-
-        <article className="ledger-cell">
-          <h3 className="ledger-label">Total Payment</h3>
-          <p className="ledger-amount" data-testid="total-payment-value">
-            {formatINR(result.totalPayment)}
-          </p>
-          <p className="ledger-meta">Principal plus interest</p>
-        </article>
-      </div>
-
-      <div className="composition-section">
-        <div className="composition-header">
-          <span className="composition-title">Repayment composition</span>
-          <span className="composition-ratio">
-            {principalShare.toFixed(1)}% principal, {interestShare.toFixed(1)}%
-            interest
-          </span>
+            <circle
+              cx="66"
+              cy="66"
+              r={DONUT_RADIUS}
+              fill="none"
+              stroke="var(--rule-line)"
+              strokeWidth="14"
+            />
+            <circle
+              cx="66"
+              cy="66"
+              r={DONUT_RADIUS}
+              fill="none"
+              stroke="var(--ink-navy)"
+              strokeWidth="14"
+              strokeDasharray={`${principalArc} ${DONUT_CIRCUMFERENCE}`}
+              strokeDashoffset={0}
+              transform="rotate(-90 66 66)"
+            />
+            {interestArc > 0.01 && (
+              <circle
+                cx="66"
+                cy="66"
+                r={DONUT_RADIUS}
+                fill="none"
+                stroke="var(--accent-teal)"
+                strokeWidth="14"
+                strokeDasharray={`${interestArc} ${DONUT_CIRCUMFERENCE}`}
+                strokeDashoffset={-principalArc}
+                transform="rotate(-90 66 66)"
+              />
+            )}
+            <text
+              x="66"
+              y="62"
+              textAnchor="middle"
+              className="donut-center-value"
+            >
+              {interestShare.toFixed(1)}%
+            </text>
+            <text
+              x="66"
+              y="79"
+              textAnchor="middle"
+              className="donut-center-label"
+            >
+              interest
+            </text>
+          </svg>
         </div>
 
-        <div
-          className="composition-track"
-          role="img"
-          aria-label={`Principal accounts for ${principalShare.toFixed(
-            1
-          )}% and interest accounts for ${interestShare.toFixed(
-            1
-          )}% of total payment`}
-        >
-          <div
-            className="composition-principal"
-            style={{ width: `${principalShare}%` }}
-          />
-          <div
-            className="composition-interest"
-            style={{ width: `${interestShare}%` }}
-          />
-        </div>
+        <div className="accounting-ledger">
+          <article className="accounting-row">
+            <div className="accounting-key">
+              <span
+                className="legend-swatch legend-swatch--principal"
+                aria-hidden="true"
+              />
+              <span>Principal</span>
+            </div>
+            <p className="accounting-value">{formatINR(result.principal)}</p>
+          </article>
 
-        <div className="composition-legend">
-          <div className="legend-row">
-            <span
-              className="legend-swatch legend-swatch--principal"
-              aria-hidden="true"
-            />
-            <span className="legend-name">Principal</span>
-            <span className="legend-value">{formatINR(result.principal)}</span>
-          </div>
-          <div className="legend-row">
-            <span
-              className="legend-swatch legend-swatch--interest"
-              aria-hidden="true"
-            />
-            <span className="legend-name">Total interest</span>
-            <span className="legend-value">
+          <article className="accounting-row">
+            <div className="accounting-key">
+              <span
+                className="legend-swatch legend-swatch--interest"
+                aria-hidden="true"
+              />
+              <div>
+                <h3>Total Interest</h3>
+                <span className="accounting-sub">
+                  {interestShare.toFixed(1)}% of total
+                </span>
+              </div>
+            </div>
+            <p
+              className="accounting-value accounting-value--teal"
+              data-testid="total-interest-value"
+            >
               {formatINR(result.totalInterest)}
-            </span>
-          </div>
+            </p>
+          </article>
+
+          <article className="accounting-row accounting-row--total">
+            <div className="accounting-key">
+              <h3>Total Payment</h3>
+            </div>
+            <p
+              className="accounting-value accounting-value--total"
+              data-testid="total-payment-value"
+            >
+              {formatINR(result.totalPayment)}
+            </p>
+          </article>
         </div>
       </div>
     </section>

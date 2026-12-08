@@ -7,7 +7,7 @@ A responsive, accessible Loan EMI Calculator built with React, TypeScript, and V
 - **Indian Rupee (INR) Formatting:** Displays monetary outputs using `Intl.NumberFormat("en-IN")` (`₹5,00,000.00`) and formats the loan amount input using Indian digit grouping (`5,00,000`) with a live Lakh/Crore magnitude badge.
 - **Accurate Reducing-Balance EMI Calculation:** Computes Monthly EMI, Total Interest Payable, and Total Repayment Amount at full floating-point precision before rounding displayed outputs to two decimal places.
 - **Flexible Tenure Toggle:** Switch cleanly between **Years** (`1–30`) and **Months** (`1–360`), converting years to months before calculation and displaying the equivalent duration.
-- **Convenient Stepper Controls & Reset:** Increment/decrement buttons (`-` / `+`) for all three fields plus a one-click **Reset** button that restores default values (`₹5,00,000`, `8.5%`, `5 years`).
+- **Convenient Controls, Scales & Reset:** Synchronized range sliders (including a logarithmic scale across ₹1,000–₹10 crore), increment/decrement stepper buttons (`-` / `+`), and a one-click **Reset** button restoring default values (`₹5,00,000`, `8.5%`, `5 years`).
 - **Robust Validation & Safe Error States:** Rejects negative amounts, out-of-range values, decimals in tenure, empty fields, and malformed numeric strings without silently clamping user input or showing misleading results.
 - **Accessible & Responsive Design:** Semantic HTML5 landmarks (`header`, `main`, `section`, `footer`), explicit labels, `aria-invalid`, `aria-describedby`, `role="alert"` error announcements, visible keyboard focus rings, and responsive desktop/mobile layouts with zero horizontal overflow.
 
@@ -24,14 +24,14 @@ A responsive, accessible Loan EMI Calculator built with React, TypeScript, and V
 ```text
 src/
   components/
-    CalculatorForm.tsx   # Controlled inputs, unit toggle, steppers, reset, and inline errors
+    CalculatorForm.tsx   # Controlled inputs, synced range scales, unit toggle, steppers, and reset
     Footer.tsx           # Estimate disclaimer and project attribution
-    Header.tsx           # Page header with icon, title, and subtitle
+    Header.tsx           # Architectural navy canopy header with title and subtitle
     LoanSummary.tsx      # Principal/rate/tenure summary and calculation assumptions
-    ResultCards.tsx      # Monthly EMI statement hero, interest/payment ledger, and composition bar
+    ResultCards.tsx      # Monthly EMI statement plaque, SVG ring chart, and accounting ledger
   styles/
-    calculator.css       # Ledger sheet layout, responsive grid, states, and mobile refinements
-    global.css           # Design tokens, Plus Jakarta Sans typography, reset, and focus styles
+    calculator.css       # Overlapping split-workbench layout, sliders, donut, and mobile tuning
+    global.css           # Design tokens, Fraunces + Plus Jakarta Sans typography, and focus styles
   test/
     App.test.tsx         # Component and user-interaction tests
     currency.test.ts     # INR formatting and strict currency string parsing tests

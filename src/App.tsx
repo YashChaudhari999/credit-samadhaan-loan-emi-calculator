@@ -51,6 +51,17 @@ export function App() {
     setFormState((prev) => ({ ...prev, loanAmount: value }));
   };
 
+  const handleLoanAmountSliderChange = (amount: number) => {
+    const clamped = Math.min(
+      MAX_LOAN_AMOUNT,
+      Math.max(MIN_LOAN_AMOUNT, amount)
+    );
+    setFormState((prev) => ({
+      ...prev,
+      loanAmount: formatIndianNumber(clamped),
+    }));
+  };
+
   const handleLoanAmountFocus = () => {
     const currentValidation = validateLoanAmount(formState.loanAmount);
     if (currentValidation.isValid && currentValidation.value !== null) {
@@ -163,12 +174,13 @@ export function App() {
 
       <main className="main-content">
         <div className="container">
-          <div className="calculator-layout">
-            <div className="calculator-column">
+          <div className="workbench">
+            <div className="workbench-inputs">
               <CalculatorForm
                 formState={formState}
                 validation={validation}
                 onLoanAmountChange={handleLoanAmountChange}
+                onLoanAmountSliderChange={handleLoanAmountSliderChange}
                 onLoanAmountFocus={handleLoanAmountFocus}
                 onLoanAmountBlur={handleLoanAmountBlur}
                 onLoanAmountStep={handleLoanAmountStep}
@@ -181,7 +193,7 @@ export function App() {
               />
             </div>
 
-            <div className="results-column">
+            <div className="workbench-statement">
               <ResultCards result={result} validation={validation} />
               <LoanSummary result={result} tenureUnit={formState.tenureUnit} />
             </div>

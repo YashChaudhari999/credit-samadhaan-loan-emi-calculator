@@ -29,29 +29,29 @@ function formatTenureSummary(tenureMonths: number, unit: TenureUnit): string {
 export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
   return (
     <section
-      className="sheet summary-sheet"
+      className="summary-section"
       aria-labelledby="summary-heading"
     >
-      <h2 id="summary-heading" className="sheet-title">
+      <h2 id="summary-heading" className="summary-heading">
         Loan summary and assumptions
       </h2>
 
       {result ? (
         <dl className="summary-grid">
           <div className="summary-cell">
-            <dt className="summary-term">Principal amount</dt>
+            <dt className="summary-term">Principal</dt>
             <dd className="summary-detail" data-testid="summary-principal">
               {formatINR(result.principal)}
             </dd>
           </div>
           <div className="summary-cell">
-            <dt className="summary-term">Annual interest rate</dt>
+            <dt className="summary-term">Interest rate</dt>
             <dd className="summary-detail" data-testid="summary-rate">
               {result.annualRate}% p.a.
             </dd>
           </div>
           <div className="summary-cell">
-            <dt className="summary-term">Loan tenure</dt>
+            <dt className="summary-term">Tenure</dt>
             <dd className="summary-detail" data-testid="summary-tenure">
               {formatTenureSummary(result.tenureMonths, tenureUnit)}
             </dd>
@@ -59,7 +59,7 @@ export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
         </dl>
       ) : (
         <p className="summary-empty-note">
-          Loan summary will display once all input fields are valid.
+          Summary parameters appear once all input fields contain valid values.
         </p>
       )}
 
@@ -67,7 +67,7 @@ export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
         <Info size={16} className="assumptions-icon" aria-hidden="true" />
         <p className="assumptions-text">
           Assumes a fixed annual interest rate and monthly reducing-balance
-          repayments. Intermediate calculations run at full precision and
+          repayments. Intermediate calculations run at full precision;
           displayed INR figures are rounded to two decimal places.
         </p>
       </div>

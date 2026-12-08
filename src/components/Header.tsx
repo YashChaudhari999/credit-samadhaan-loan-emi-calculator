@@ -5,14 +5,14 @@ export function Header() {
     <header className="site-header">
       <div className="container header-inner">
         <div className="header-brand">
-          <div className="brand-icon" aria-hidden="true">
-            <Calculator size={22} strokeWidth={2.1} />
+          <div className="brand-mark" aria-hidden="true">
+            <Calculator size={22} strokeWidth={2} />
           </div>
           <div className="header-copy">
             <h1 className="header-title">Loan EMI Calculator</h1>
             <p className="header-subtitle">
-              Estimate your monthly instalment, interest cost, and total
-              repayment in Indian Rupees.
+              Plan borrowing with instant monthly instalment, interest cost,
+              and total repayment calculations in Indian Rupees.
             </p>
           </div>
         </div>
