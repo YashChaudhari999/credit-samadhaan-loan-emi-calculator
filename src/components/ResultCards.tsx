@@ -19,7 +19,7 @@ export function ResultCards({ result, validation }: ResultCardsProps) {
 
     return (
       <section
-        className="statement-band statement-band--empty"
+        className="results-panel results-panel--empty"
         aria-labelledby="results-heading"
       >
         <div className="empty-state" role="status" aria-live="polite">
@@ -29,10 +29,10 @@ export function ResultCards({ result, validation }: ResultCardsProps) {
             </span>
             <div>
               <h2 id="results-heading" className="empty-title">
-                Enter valid {invalidFields.join(" and ")} to view EMI
+                Enter valid {invalidFields.join(" and ")} to calculate EMI
               </h2>
               <p className="empty-description">
-                Calculation pauses until all inputs fall within the supported
+                Results pause until all input fields fall within the allowed
                 range.
               </p>
             </div>
@@ -64,60 +64,32 @@ export function ResultCards({ result, validation }: ResultCardsProps) {
   const interestShare = Math.max(0, 100 - principalShare);
 
   return (
-    <section className="statement-band" aria-labelledby="results-heading">
-      {/* Band 1: Commanding Monthly EMI Focal Banner */}
-      <div className="emi-banner" aria-live="polite">
-        <div className="emi-banner-top">
-          <h2 id="results-heading" className="emi-banner-label">
+    <section className="results-panel" aria-labelledby="results-heading">
+      <div className="emi-hero" aria-live="polite">
+        <div className="emi-hero-top">
+          <h2 id="results-heading" className="emi-hero-label">
             Monthly EMI
           </h2>
-          <span className="emi-banner-icon" aria-hidden="true">
+          <span className="emi-hero-icon" aria-hidden="true">
             <IndianRupee size={16} />
           </span>
         </div>
 
-        <p className="emi-banner-amount" data-testid="monthly-emi-value">
+        <p className="emi-hero-amount" data-testid="monthly-emi-value">
           {formatINR(result.monthlyEmi)}
         </p>
 
-        <p className="emi-banner-caption">
-          Monthly instalment across {result.tenureMonths}{" "}
-          {result.tenureMonths === 1 ? "month" : "months"}
+        <p className="emi-hero-caption">
+          Payable every month for {result.tenureMonths}{" "}
+          {result.tenureMonths === 1 ? "instalment" : "instalments"}
         </p>
-      </div>
 
-      {/* Band 2: Clean Open Two-Column Financial KPIs */}
-      <div className="kpi-pair">
-        <article className="kpi-item">
-          <h3 className="kpi-label">Total Interest</h3>
-          <p
-            className="kpi-value kpi-value--teal"
-            data-testid="total-interest-value"
-          >
-            {formatINR(result.totalInterest)}
-          </p>
-          <p className="kpi-sub">{interestShare.toFixed(1)}% of total payment</p>
-        </article>
-
-        <article className="kpi-item">
-          <h3 className="kpi-label">Total Payment</h3>
-          <p className="kpi-value" data-testid="total-payment-value">
-            {formatINR(result.totalPayment)}
-          </p>
-          <p className="kpi-sub">Principal plus total interest</p>
-        </article>
-      </div>
-
-      {/* Band 3: Sleek Repayment Split Bar */}
-      <div className="split-meter">
         <div
           className="split-track"
           role="img"
-          aria-label={`Principal accounts for ${principalShare.toFixed(
+          aria-label={`Principal is ${principalShare.toFixed(
             1
-          )}% and interest accounts for ${interestShare.toFixed(
-            1
-          )}% of total repayment`}
+          )}% and interest is ${interestShare.toFixed(1)}% of total payment`}
         >
           <div
             className="split-principal"
@@ -138,9 +110,6 @@ export function ResultCards({ result, validation }: ResultCardsProps) {
             <span className="split-legend-label">
               Principal ({principalShare.toFixed(1)}%)
             </span>
-            <span className="split-legend-amount">
-              {formatINR(result.principal)}
-            </span>
           </div>
 
           <div className="split-legend-item">
@@ -151,11 +120,31 @@ export function ResultCards({ result, validation }: ResultCardsProps) {
             <span className="split-legend-label">
               Interest ({interestShare.toFixed(1)}%)
             </span>
-            <span className="split-legend-amount">
-              {formatINR(result.totalInterest)}
-            </span>
           </div>
         </div>
+      </div>
+
+      <div className="kpi-grid">
+        <article className="kpi-card">
+          <h3 className="kpi-label">Total Interest</h3>
+          <p
+            className="kpi-value kpi-value--accent"
+            data-testid="total-interest-value"
+          >
+            {formatINR(result.totalInterest)}
+          </p>
+          <p className="kpi-sub">
+            {interestShare.toFixed(1)}% of total repayment
+          </p>
+        </article>
+
+        <article className="kpi-card">
+          <h3 className="kpi-label">Total Payment</h3>
+          <p className="kpi-value" data-testid="total-payment-value">
+            {formatINR(result.totalPayment)}
+          </p>
+          <p className="kpi-sub">Principal plus total interest</p>
+        </article>
       </div>
     </section>
   );

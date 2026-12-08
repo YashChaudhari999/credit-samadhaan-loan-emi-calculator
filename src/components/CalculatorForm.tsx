@@ -322,7 +322,7 @@ export function CalculatorForm({
                 )
               }
               style={{
-                background: `linear-gradient(to right, var(--accent-teal) ${amountSliderPercent}%, var(--rule-line) ${amountSliderPercent}%)`,
+                background: `linear-gradient(to right, var(--color-brand-600) ${amountSliderPercent}%, var(--color-neutral-200) ${amountSliderPercent}%)`,
               }}
               aria-label="Borrowing scale"
               aria-valuetext={formatINR(sliderAmount)}
@@ -409,7 +409,7 @@ export function CalculatorForm({
               value={sliderRate}
               onChange={(event) => onAnnualRateChange(event.target.value)}
               style={{
-                background: `linear-gradient(to right, var(--accent-teal) ${rateSliderPercent}%, var(--rule-line) ${rateSliderPercent}%)`,
+                background: `linear-gradient(to right, var(--color-brand-600) ${rateSliderPercent}%, var(--color-neutral-200) ${rateSliderPercent}%)`,
               }}
               aria-label="Percentage scale"
               aria-valuetext={`${sliderRate}%`}
@@ -519,7 +519,7 @@ export function CalculatorForm({
               value={sliderTenure}
               onChange={(event) => onTenureChange(event.target.value)}
               style={{
-                background: `linear-gradient(to right, var(--accent-teal) ${tenureSliderPercent}%, var(--rule-line) ${tenureSliderPercent}%)`,
+                background: `linear-gradient(to right, var(--color-brand-600) ${tenureSliderPercent}%, var(--color-neutral-200) ${tenureSliderPercent}%)`,
               }}
               aria-label="Duration scale"
               aria-valuetext={`${sliderTenure} ${formState.tenureUnit}`}
