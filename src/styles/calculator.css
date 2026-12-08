@@ -610,6 +610,7 @@
 .results-panel {
   position: relative;
   overflow: hidden;
+  container-type: inline-size;
   background-color: var(--color-brand-50);
   border: 1px solid var(--color-brand-100);
   border-radius: 1.5rem;
@@ -739,13 +740,17 @@
 .emi-hero-amount {
   margin-top: 0.35rem;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.8vw, 2.75rem);
+  font-size: clamp(1.45rem, 8cqi, 2.65rem);
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.12;
   color: var(--color-brand-900);
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+}
+
+.emi-hero-amount--compact {
+  font-size: clamp(1.2rem, 7cqi, 2.2rem);
 }
 
 .emi-hero-amount--refreshed {
@@ -823,6 +828,10 @@
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .kpi-grid--stacked {
+    grid-template-columns: 1fr;
+  }
 }
 
 .kpi-card {
@@ -831,6 +840,7 @@
   border-radius: 1rem;
   padding: 1rem 1.15rem;
   min-width: 0;
+  container-type: inline-size;
 }
 
 .kpi-label {
@@ -843,13 +853,17 @@
 .kpi-value {
   margin-top: 0.3rem;
   font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  font-size: clamp(1.1rem, 9.2cqi, 1.45rem);
   font-weight: 700;
   color: var(--color-brand-900);
   letter-spacing: -0.02em;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+}
+
+.kpi-grid--stacked .kpi-value {
+  font-size: clamp(1.05rem, 5.8cqi, 1.5rem);
 }
 
 .kpi-value--accent {
@@ -969,6 +983,23 @@
     gap: 0;
   }
 
+  .summary-columns--wide {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  .summary-columns--wide .summary-column:first-child {
+    grid-column: 1 / -1;
+    padding-right: 0;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--color-neutral-200);
+    margin-bottom: 0.65rem;
+  }
+
+  .summary-columns--wide .summary-column:nth-child(2) {
+    padding-left: 0;
+    border-left: none;
+  }
+
   .summary-column + .summary-column {
     padding-left: 1rem;
     border-left: 1px solid var(--color-neutral-200);
@@ -992,7 +1023,10 @@
   font-weight: 600;
   color: var(--color-brand-900);
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+}
+
+.summary-detail--nowrap {
+  white-space: nowrap;
 }
 
 .summary-empty-note {

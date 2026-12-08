@@ -191,4 +191,24 @@ describe("Loan EMI Calculator UI", () => {
       screen.getByRole("button", { name: /copied loan emi summary/i })
     ).toBeInTheDocument();
   });
+
+  it("switches KPI cards to full-width single-line layout for crore-scale totals", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const amountInput = screen.getByLabelText(/loan amount/i);
+    const rateInput = screen.getByLabelText(/annual interest rate/i);
+    const tenureInput = screen.getByLabelText(/loan tenure/i);
+
+    await user.clear(amountInput);
+    await user.type(amountInput, "100000000");
+    await user.clear(rateInput);
+    await user.type(rateInput, "36");
+    await user.clear(tenureInput);
+    await user.type(tenureInput, "30");
+
+    const totalPayment = screen.getByTestId("total-payment-value");
+    expect(totalPayment).toHaveTextContent("₹1,08,00,25,824.58");
+    expect(totalPayment.closest(".kpi-grid")).toHaveClass("kpi-grid--stacked");
+  });
 });

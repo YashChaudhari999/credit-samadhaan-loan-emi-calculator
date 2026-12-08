@@ -40,6 +40,9 @@ export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
         })
       : [];
 
+  const formattedPrincipal = result ? formatINR(result.principal) : "";
+  const isLongSummary = formattedPrincipal.length >= 14;
+
   return (
     <section className="summary-band" aria-labelledby="summary-heading">
       <h2 id="summary-heading" className="summary-heading">
@@ -47,16 +50,26 @@ export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
       </h2>
 
       {result ? (
-        <dl className="summary-columns">
+        <dl
+          className={`summary-columns ${
+            isLongSummary ? "summary-columns--wide" : ""
+          }`}
+        >
           <div className="summary-column">
             <dt className="summary-term">Principal</dt>
-            <dd className="summary-detail" data-testid="summary-principal">
-              {formatINR(result.principal)}
+            <dd
+              className="summary-detail summary-detail--nowrap"
+              data-testid="summary-principal"
+            >
+              {formattedPrincipal}
             </dd>
           </div>
           <div className="summary-column">
             <dt className="summary-term">Annual rate</dt>
-            <dd className="summary-detail" data-testid="summary-rate">
+            <dd
+              className="summary-detail summary-detail--nowrap"
+              data-testid="summary-rate"
+            >
               {result.annualRate}% p.a.
             </dd>
           </div>

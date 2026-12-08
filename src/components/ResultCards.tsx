@@ -79,6 +79,14 @@ export function ResultCards({
   const displayInterest = animatedInterest ?? result.totalInterest;
   const displayTotalPayment = animatedTotalPayment ?? result.totalPayment;
 
+  const formattedEmi = formatINR(displayEmi);
+  const formattedInterest = formatINR(displayInterest);
+  const formattedTotalPayment = formatINR(displayTotalPayment);
+
+  const isLongEmi = formattedEmi.length >= 14;
+  const isLongKpi =
+    formattedInterest.length >= 13 || formattedTotalPayment.length >= 13;
+
   const principalShare =
     result.totalPayment > 0
       ? (result.principal / result.totalPayment) * 100
@@ -105,11 +113,11 @@ export function ResultCards({
         <p
           key={resetSequence}
           className={`emi-hero-amount ${
-            resetSequence > 0 ? "emi-hero-amount--refreshed" : ""
-          }`}
+            isLongEmi ? "emi-hero-amount--compact" : ""
+          } ${resetSequence > 0 ? "emi-hero-amount--refreshed" : ""}`}
           data-testid="monthly-emi-value"
         >
-          {formatINR(displayEmi)}
+          {formattedEmi}
         </p>
 
         <p className="emi-hero-caption">
@@ -157,14 +165,14 @@ export function ResultCards({
         </div>
       </div>
 
-      <div className="kpi-grid">
+      <div className={`kpi-grid ${isLongKpi ? "kpi-grid--stacked" : ""}`}>
         <article className="kpi-card">
           <h3 className="kpi-label">Total Interest</h3>
           <p
             className="kpi-value kpi-value--accent"
             data-testid="total-interest-value"
           >
-            {formatINR(displayInterest)}
+            {formattedInterest}
           </p>
           <p className="kpi-sub">
             {interestShare.toFixed(1)}% of total repayment
@@ -174,7 +182,7 @@ export function ResultCards({
         <article className="kpi-card">
           <h3 className="kpi-label">Total Payment</h3>
           <p className="kpi-value" data-testid="total-payment-value">
-            {formatINR(displayTotalPayment)}
+            {formattedTotalPayment}
           </p>
           <p className="kpi-sub">Principal plus total interest</p>
         </article>
