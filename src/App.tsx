@@ -343,6 +343,10 @@ export function App() {
 
   const handleTenureUnitChange = (unit: TenureUnit) => {
     setFormState((prev) => {
+      if (prev.tenureUnit === unit) {
+        return prev;
+      }
+
       const minForUnit =
         unit === "years" ? MIN_TENURE_YEARS : MIN_TENURE_MONTHS;
       const maxForUnit =
@@ -357,10 +361,12 @@ export function App() {
         return { ...prev, tenureUnit: unit, tenure: String(minForUnit) };
       }
 
-      const clamped = Math.min(
-        maxForUnit,
-        Math.max(minForUnit, Math.trunc(parsed))
-      );
+      const converted =
+        unit === "months"
+          ? Math.trunc(parsed) * 12
+          : Math.round(Math.trunc(parsed) / 12);
+
+      const clamped = Math.min(maxForUnit, Math.max(minForUnit, converted));
       return { ...prev, tenureUnit: unit, tenure: String(clamped) };
     });
   };

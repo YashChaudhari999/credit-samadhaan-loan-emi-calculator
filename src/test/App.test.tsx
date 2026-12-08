@@ -239,10 +239,12 @@ describe("Loan EMI Calculator UI", () => {
     expect(totalPayment.closest(".kpi-grid")).toHaveClass("kpi-grid--stacked");
 
     await user.click(screen.getByRole("button", { name: /^months$/i }));
-    await user.clear(tenureInput);
-    await user.type(tenureInput, "360");
+    expect(tenureInput).toHaveValue("360");
     expect(screen.getByTestId("summary-tenure")).toHaveTextContent(
       "360 months (30 years)"
     );
+
+    await user.click(screen.getByRole("button", { name: /^years$/i }));
+    expect(tenureInput).toHaveValue("30");
   });
 });
