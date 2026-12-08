@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { CalculatorForm } from "./components/CalculatorForm";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
@@ -26,7 +27,6 @@ import {
   validateCalculatorInputs,
   validateLoanAmount,
 } from "./utils/validation";
-import { useState } from "react";
 
 export function App() {
   const [formState, setFormState] = useState<CalculatorFormState>(() =>
@@ -50,9 +50,25 @@ export function App() {
 
   const handleLoanAmountChange = (value: string) => {
     const cleaned = value.replace(/[₹,\s]/g, "").replace(/\.00$/, "");
-    if (/^\d*$/.test(cleaned)) {
-      setFormState((prev) => ({ ...prev, loanAmount: cleaned }));
+    if (!/^\d*$/.test(cleaned)) {
+      return;
     }
+
+    if (cleaned === "") {
+      setFormState((prev) => ({ ...prev, loanAmount: "" }));
+      return;
+    }
+
+    const numeric = Number(cleaned);
+    if (numeric > MAX_LOAN_AMOUNT) {
+      setFormState((prev) => ({
+        ...prev,
+        loanAmount: String(MAX_LOAN_AMOUNT),
+      }));
+      return;
+    }
+
+    setFormState((prev) => ({ ...prev, loanAmount: cleaned }));
   };
 
   const handleLoanAmountSliderChange = (amount: number) => {
@@ -78,14 +94,16 @@ export function App() {
   };
 
   const handleLoanAmountBlur = () => {
-    const currentValidation = validateLoanAmount(formState.loanAmount);
-    if (currentValidation.isValid && currentValidation.value !== null) {
-      const formattedValue = formatIndianNumber(currentValidation.value);
-      setFormState((prev) => ({
-        ...prev,
-        loanAmount: formattedValue,
-      }));
-    }
+    const parsed = parseLoanAmountString(formState.loanAmount);
+    const clamped =
+      parsed === null
+        ? MIN_LOAN_AMOUNT
+        : Math.min(MAX_LOAN_AMOUNT, Math.max(MIN_LOAN_AMOUNT, parsed));
+
+    setFormState((prev) => ({
+      ...prev,
+      loanAmount: formatIndianNumber(clamped),
+    }));
   };
 
   const handleLoanAmountStep = (direction: 1 | -1) => {
@@ -114,7 +132,61 @@ export function App() {
   };
 
   const handleAnnualRateChange = (value: string) => {
-    setFormState((prev) => ({ ...prev, annualRate: value }));
+    const cleaned = value.trim().replace(/%$/g, "");
+    if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{0,2})?$/.test(cleaned)) {
+      return;
+    }
+
+    if (cleaned === "" || cleaned === ".") {
+      setFormState((prev) => ({ ...prev, annualRate: cleaned }));
+      return;
+    }
+
+    if (cleaned.endsWith(".")) {
+      const intPrefix = Number(cleaned.slice(0, -1));
+      if (intPrefix >= MAX_INTEREST_RATE) {
+        setFormState((prev) => ({
+          ...prev,
+          annualRate: String(MAX_INTEREST_RATE),
+        }));
+        return;
+      }
+      setFormState((prev) => ({ ...prev, annualRate: cleaned }));
+      return;
+    }
+
+    const numeric = Number(cleaned);
+    if (numeric > MAX_INTEREST_RATE) {
+      setFormState((prev) => ({
+        ...prev,
+        annualRate: String(MAX_INTEREST_RATE),
+      }));
+      return;
+    }
+
+    setFormState((prev) => ({ ...prev, annualRate: cleaned }));
+  };
+
+  const handleAnnualRateBlur = () => {
+    setFormState((prev) => {
+      const raw = prev.annualRate.trim();
+      if (raw === "" || raw === ".") {
+        return { ...prev, annualRate: String(MIN_INTEREST_RATE) };
+      }
+      const normalizedRaw = raw.endsWith(".") ? raw.slice(0, -1) : raw;
+      const parsed = Number(normalizedRaw);
+      if (!Number.isFinite(parsed)) {
+        return { ...prev, annualRate: String(MIN_INTEREST_RATE) };
+      }
+      const clamped =
+        Math.round(
+          Math.min(
+            MAX_INTEREST_RATE,
+            Math.max(MIN_INTEREST_RATE, parsed)
+          ) * 100
+        ) / 100;
+      return { ...prev, annualRate: String(clamped) };
+    });
   };
 
   const handleAnnualRateStep = (direction: 1 | -1) => {
@@ -139,11 +211,73 @@ export function App() {
   };
 
   const handleTenureChange = (value: string) => {
+    if (!/^\d*$/.test(value)) {
+      return;
+    }
+
+    if (value === "") {
+      setFormState((prev) => ({ ...prev, tenure: "" }));
+      return;
+    }
+
+    const maxForUnit =
+      formState.tenureUnit === "years" ? MAX_TENURE_YEARS : MAX_TENURE_MONTHS;
+    const numeric = Number(value);
+
+    if (numeric > maxForUnit) {
+      setFormState((prev) => ({ ...prev, tenure: String(maxForUnit) }));
+      return;
+    }
+
     setFormState((prev) => ({ ...prev, tenure: value }));
   };
 
+  const handleTenureBlur = () => {
+    setFormState((prev) => {
+      const minForUnit =
+        prev.tenureUnit === "years" ? MIN_TENURE_YEARS : MIN_TENURE_MONTHS;
+      const maxForUnit =
+        prev.tenureUnit === "years" ? MAX_TENURE_YEARS : MAX_TENURE_MONTHS;
+
+      if (prev.tenure.trim() === "") {
+        return { ...prev, tenure: String(minForUnit) };
+      }
+
+      const parsed = Number(prev.tenure);
+      if (!Number.isFinite(parsed)) {
+        return { ...prev, tenure: String(minForUnit) };
+      }
+
+      const clamped = Math.min(
+        maxForUnit,
+        Math.max(minForUnit, Math.trunc(parsed))
+      );
+      return { ...prev, tenure: String(clamped) };
+    });
+  };
+
   const handleTenureUnitChange = (unit: TenureUnit) => {
-    setFormState((prev) => ({ ...prev, tenureUnit: unit }));
+    setFormState((prev) => {
+      const minForUnit =
+        unit === "years" ? MIN_TENURE_YEARS : MIN_TENURE_MONTHS;
+      const maxForUnit =
+        unit === "years" ? MAX_TENURE_YEARS : MAX_TENURE_MONTHS;
+
+      if (prev.tenure.trim() === "") {
+        return { ...prev, tenureUnit: unit };
+      }
+
+      const parsed = Number(prev.tenure);
+      if (!Number.isFinite(parsed)) {
+        return { ...prev, tenureUnit: unit, tenure: String(minForUnit) };
+      }
+
+      const clamped = Math.min(
+        maxForUnit,
+        Math.max(minForUnit, Math.trunc(parsed))
+      );
+      return { ...prev, tenureUnit: unit, tenure: String(clamped) };
+    });
   };
 
   const handleTenureStep = (direction: 1 | -1) => {
@@ -189,8 +323,10 @@ export function App() {
               onLoanAmountBlur={handleLoanAmountBlur}
               onLoanAmountStep={handleLoanAmountStep}
               onAnnualRateChange={handleAnnualRateChange}
+              onAnnualRateBlur={handleAnnualRateBlur}
               onAnnualRateStep={handleAnnualRateStep}
               onTenureChange={handleTenureChange}
+              onTenureBlur={handleTenureBlur}
               onTenureUnitChange={handleTenureUnitChange}
               onTenureStep={handleTenureStep}
               onReset={handleReset}

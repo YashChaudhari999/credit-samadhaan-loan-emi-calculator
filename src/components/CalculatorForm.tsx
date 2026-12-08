@@ -31,8 +31,10 @@ interface CalculatorFormProps {
   onLoanAmountBlur: () => void;
   onLoanAmountStep: (direction: 1 | -1) => void;
   onAnnualRateChange: (value: string) => void;
+  onAnnualRateBlur: () => void;
   onAnnualRateStep: (direction: 1 | -1) => void;
   onTenureChange: (value: string) => void;
+  onTenureBlur: () => void;
   onTenureUnitChange: (unit: TenureUnit) => void;
   onTenureStep: (direction: 1 | -1) => void;
   onReset: () => void;
@@ -91,8 +93,10 @@ export function CalculatorForm({
   onLoanAmountBlur,
   onLoanAmountStep,
   onAnnualRateChange,
+  onAnnualRateBlur,
   onAnnualRateStep,
   onTenureChange,
+  onTenureBlur,
   onTenureUnitChange,
   onTenureStep,
   onReset,
@@ -366,6 +370,11 @@ export function CalculatorForm({
               onChange={(event) => onLoanAmountChange(event.target.value)}
               onFocus={onLoanAmountFocus}
               onBlur={onLoanAmountBlur}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  onLoanAmountBlur();
+                }
+              }}
               aria-invalid={!validation.loanAmount.isValid}
               aria-describedby={loanAmountDescribedBy}
             />
@@ -458,6 +467,12 @@ export function CalculatorForm({
               className="field-input"
               value={formState.annualRate}
               onChange={(event) => onAnnualRateChange(event.target.value)}
+              onBlur={onAnnualRateBlur}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  onAnnualRateBlur();
+                }
+              }}
               aria-invalid={!validation.annualRate.isValid}
               aria-describedby={interestRateDescribedBy}
             />
@@ -572,10 +587,17 @@ export function CalculatorForm({
               name="tenure"
               type="text"
               inputMode="numeric"
+              pattern="[0-9]*"
               autoComplete="off"
               className="field-input"
               value={formState.tenure}
               onChange={(event) => onTenureChange(event.target.value)}
+              onBlur={onTenureBlur}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  onTenureBlur();
+                }
+              }}
               aria-invalid={!validation.tenure.isValid}
               aria-describedby={tenureDescribedBy}
             />

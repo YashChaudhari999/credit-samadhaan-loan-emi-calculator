@@ -96,9 +96,9 @@ Where:
 
 | Field | Accepted Range | Rules |
 | --- | --- | --- |
-| **Loan amount** | `₹1,000` – `₹10,00,00,000` (`₹10 crore`) | Required, numeric-only UI input (`inputMode="numeric"`, `0–9` digits; accepts pasted `₹`/comma-grouped integers like `₹5,00,000`). The validation layer also rejects negative or malformed strings (`500abc`, `1,23`, `5,,000`) instead of silently truncating with `parseFloat`. |
-| **Annual interest rate** | `0%` – `36%` (inclusive) | Required, finite numeric value. Accepts decimals (e.g., `8.5`, `8.75`). Rejects negative rates, rates above `36%`, and malformed strings. |
-| **Loan tenure** | `1–30 years` or `1–360 months` | Required positive whole number. Rejects `0`, negative numbers, decimals, and effective tenures above `360` months. |
+| **Loan amount** | `₹1,000` – `₹10,00,00,000` (`₹10 crore`) | Numeric-only input (`0–9` digits; accepts pasted `₹`/comma-grouped integers like `₹5,00,000`). Values above `₹10 crore` clamp immediately to `₹10,00,00,000`; empty or below-minimum values snap to `₹1,000` on blur/Enter. |
+| **Annual interest rate** | `0%` – `36%` (inclusive) | Numeric decimal input only (`0–9` and up to two decimal places). Values above `36%` clamp immediately to `36%`; empty/incomplete fields snap cleanly on blur/Enter. |
+| **Loan tenure** | `1–30 years` or `1–360 months` | Whole-number numeric input only (`0–9`). Values above the active unit's limit clamp immediately to `30` years or `360` months; `0` or empty fields snap to `1` on blur/Enter. |
 
 Whenever any input is empty, incomplete, or invalid:
 - The field receives `aria-invalid="true"` and links its `role="alert"` error message via `aria-describedby`.

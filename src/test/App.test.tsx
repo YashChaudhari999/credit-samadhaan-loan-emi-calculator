@@ -71,13 +71,13 @@ describe("Loan EMI Calculator UI", () => {
     );
   });
 
-  it("displays accessible validation messages and hides results for invalid inputs", async () => {
+  it("restricts all fields to numeric input and clamps values to min/max boundaries", async () => {
     const user = userEvent.setup();
     render(<App />);
 
     const amountInput = screen.getByLabelText(/loan amount/i);
     await user.clear(amountInput);
-    await user.type(amountInput, "500abc-");
+    await user.type(amountInput, "500abc-.");
 
     // Non-numeric characters are rejected so only numeric digits remain
     expect(amountInput).toHaveValue("500");
@@ -87,21 +87,38 @@ describe("Loan EMI Calculator UI", () => {
     ).toBeInTheDocument();
     expect(screen.queryByTestId("monthly-emi-value")).not.toBeInTheDocument();
 
+    // Below-minimum amount snaps directly to ₹1,000 on blur
+    await user.tab();
+    expect(amountInput).toHaveValue("1,000");
+
+    // Above-maximum amount clamps immediately to ₹10 crore
+    await user.clear(amountInput);
+    await user.type(amountInput, "200000000");
+    expect(amountInput).toHaveValue("100000000");
+    await user.tab();
+    expect(amountInput).toHaveValue("10,00,00,000");
+
+    // Interest rate ignores non-numeric characters and clamps > 36% to 36%
     const rateInput = screen.getByLabelText(/annual interest rate/i);
     await user.clear(rateInput);
-    await user.type(rateInput, "40");
-    expect(rateInput).toHaveAttribute("aria-invalid", "true");
-    expect(
-      screen.getByText(/interest rate cannot exceed 36%/i)
-    ).toBeInTheDocument();
+    await user.type(rateInput, "-40abc");
+    expect(rateInput).toHaveValue("36");
 
+    // Tenure ignores non-numeric/decimal characters, clamps > 30 to 30, and snaps < 1 on blur
     const tenureInput = screen.getByLabelText(/loan tenure/i);
+    await user.clear(tenureInput);
+    await user.type(tenureInput, "45.8abc");
+    expect(tenureInput).toHaveValue("30");
+
     await user.clear(tenureInput);
     await user.type(tenureInput, "0");
     expect(tenureInput).toHaveAttribute("aria-invalid", "true");
     expect(
       screen.getByText(/loan tenure must be at least 1 year/i)
     ).toBeInTheDocument();
+
+    await user.tab();
+    expect(tenureInput).toHaveValue("1");
   });
 
   it("resets all inputs and calculated results to defaults", async () => {
