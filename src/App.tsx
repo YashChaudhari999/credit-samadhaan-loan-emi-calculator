@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalculatorForm } from "./components/CalculatorForm";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
@@ -28,11 +28,14 @@ import {
   validateLoanAmount,
 } from "./utils/validation";
 
+const REALTIME_MIN_CLAMP_DELAY_MS = 600;
+
 export function App() {
   const [formState, setFormState] = useState<CalculatorFormState>(() =>
     createDefaultFormState()
   );
   const [resetSequence, setResetSequence] = useState(0);
+  const isLoanAmountFocusedRef = useRef(false);
 
   const validation = validateCalculatorInputs(formState);
 
@@ -47,6 +50,86 @@ export function App() {
           tenureMonths: validation.tenureMonths,
         })
       : null;
+
+  // Real-time clamping for below-minimum or empty inputs after a brief typing pause
+  // so users can still type multi-digit numbers (e.g. "25000") without keystroke hijacking.
+  useEffect(() => {
+    const needsAmountClamp = !validation.loanAmount.isValid;
+    const needsRateClamp =
+      !validation.annualRate.isValid || formState.annualRate.endsWith(".");
+    const needsTenureClamp = !validation.tenure.isValid;
+
+    if (!needsAmountClamp && !needsRateClamp && !needsTenureClamp) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setFormState((prev) => {
+        let next = prev;
+
+        // Clamp Loan Amount
+        const parsedAmount = parseLoanAmountString(prev.loanAmount);
+        if (parsedAmount === null || parsedAmount < MIN_LOAN_AMOUNT) {
+          const formatted = isLoanAmountFocusedRef.current
+            ? String(MIN_LOAN_AMOUNT)
+            : formatIndianNumber(MIN_LOAN_AMOUNT);
+          next = { ...next, loanAmount: formatted };
+        } else if (parsedAmount > MAX_LOAN_AMOUNT) {
+          const formatted = isLoanAmountFocusedRef.current
+            ? String(MAX_LOAN_AMOUNT)
+            : formatIndianNumber(MAX_LOAN_AMOUNT);
+          next = { ...next, loanAmount: formatted };
+        }
+
+        // Clamp Annual Interest Rate
+        const rawRate = prev.annualRate.trim();
+        if (rawRate === "" || rawRate === ".") {
+          next = { ...next, annualRate: String(MIN_INTEREST_RATE) };
+        } else {
+          const cleanedRate = rawRate.endsWith(".")
+            ? rawRate.slice(0, -1)
+            : rawRate;
+          const parsedRate = Number(cleanedRate);
+          if (!Number.isFinite(parsedRate) || parsedRate < MIN_INTEREST_RATE) {
+            next = { ...next, annualRate: String(MIN_INTEREST_RATE) };
+          } else if (parsedRate > MAX_INTEREST_RATE) {
+            next = { ...next, annualRate: String(MAX_INTEREST_RATE) };
+          } else if (rawRate.endsWith(".")) {
+            next = { ...next, annualRate: String(parsedRate) };
+          }
+        }
+
+        // Clamp Loan Tenure
+        const minForUnit =
+          prev.tenureUnit === "years" ? MIN_TENURE_YEARS : MIN_TENURE_MONTHS;
+        const maxForUnit =
+          prev.tenureUnit === "years" ? MAX_TENURE_YEARS : MAX_TENURE_MONTHS;
+        const rawTenure = prev.tenure.trim();
+        const parsedTenure = Number(rawTenure);
+        if (
+          rawTenure === "" ||
+          !Number.isFinite(parsedTenure) ||
+          parsedTenure < minForUnit
+        ) {
+          next = { ...next, tenure: String(minForUnit) };
+        } else if (parsedTenure > maxForUnit) {
+          next = { ...next, tenure: String(maxForUnit) };
+        }
+
+        return next;
+      });
+    }, REALTIME_MIN_CLAMP_DELAY_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    formState.loanAmount,
+    formState.annualRate,
+    formState.tenure,
+    formState.tenureUnit,
+    validation.loanAmount.isValid,
+    validation.annualRate.isValid,
+    validation.tenure.isValid,
+  ]);
 
   const handleLoanAmountChange = (value: string) => {
     const cleaned = value.replace(/[₹,\s]/g, "").replace(/\.00$/, "");
@@ -83,6 +166,7 @@ export function App() {
   };
 
   const handleLoanAmountFocus = () => {
+    isLoanAmountFocusedRef.current = true;
     const currentValidation = validateLoanAmount(formState.loanAmount);
     if (currentValidation.isValid && currentValidation.value !== null) {
       const rawValue = String(currentValidation.value);
@@ -94,6 +178,7 @@ export function App() {
   };
 
   const handleLoanAmountBlur = () => {
+    isLoanAmountFocusedRef.current = false;
     const parsed = parseLoanAmountString(formState.loanAmount);
     const clamped =
       parsed === null
@@ -264,7 +349,7 @@ export function App() {
         unit === "years" ? MAX_TENURE_YEARS : MAX_TENURE_MONTHS;
 
       if (prev.tenure.trim() === "") {
-        return { ...prev, tenureUnit: unit };
+        return { ...prev, tenureUnit: unit, tenure: String(minForUnit) };
       }
 
       const parsed = Number(prev.tenure);

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import App from "../App";
@@ -87,7 +87,10 @@ describe("Loan EMI Calculator UI", () => {
     ).toBeInTheDocument();
     expect(screen.queryByTestId("monthly-emi-value")).not.toBeInTheDocument();
 
-    // Below-minimum amount snaps directly to ₹1,000 on blur
+    // Below-minimum amount auto-clamps in real time after typing pause (or immediately on blur)
+    await waitFor(() => expect(amountInput).toHaveValue("1000"), {
+      timeout: 1500,
+    });
     await user.tab();
     expect(amountInput).toHaveValue("1,000");
 
@@ -104,7 +107,13 @@ describe("Loan EMI Calculator UI", () => {
     await user.type(rateInput, "-40abc");
     expect(rateInput).toHaveValue("36");
 
-    // Tenure ignores non-numeric/decimal characters, clamps > 30 to 30, and snaps < 1 on blur
+    // Empty interest rate auto-clamps to 0% in real time
+    await user.clear(rateInput);
+    await waitFor(() => expect(rateInput).toHaveValue("0"), {
+      timeout: 1500,
+    });
+
+    // Tenure ignores non-numeric/decimal characters, clamps > 30 to 30, and auto-clamps 0 to 1 in real time
     const tenureInput = screen.getByLabelText(/loan tenure/i);
     await user.clear(tenureInput);
     await user.type(tenureInput, "45.8abc");
@@ -117,8 +126,9 @@ describe("Loan EMI Calculator UI", () => {
       screen.getByText(/loan tenure must be at least 1 year/i)
     ).toBeInTheDocument();
 
-    await user.tab();
-    expect(tenureInput).toHaveValue("1");
+    await waitFor(() => expect(tenureInput).toHaveValue("1"), {
+      timeout: 1500,
+    });
   });
 
   it("resets all inputs and calculated results to defaults", async () => {

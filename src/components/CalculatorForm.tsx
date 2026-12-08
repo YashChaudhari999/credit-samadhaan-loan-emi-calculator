@@ -117,9 +117,18 @@ export function CalculatorForm({
   useEffect(() => {
     const prev = prevValidRef.current;
     const newlyInvalid = {
-      loanAmount: prev.loanAmount && !validation.loanAmount.isValid,
-      annualRate: prev.annualRate && !validation.annualRate.isValid,
-      tenure: prev.tenure && !validation.tenure.isValid,
+      loanAmount:
+        prev.loanAmount &&
+        !validation.loanAmount.isValid &&
+        formState.loanAmount.trim() !== "",
+      annualRate:
+        prev.annualRate &&
+        !validation.annualRate.isValid &&
+        formState.annualRate.trim() !== "",
+      tenure:
+        prev.tenure &&
+        !validation.tenure.isValid &&
+        formState.tenure.trim() !== "",
     };
 
     prevValidRef.current = {
@@ -155,6 +164,9 @@ export function CalculatorForm({
     validation.loanAmount.isValid,
     validation.annualRate.isValid,
     validation.tenure.isValid,
+    formState.loanAmount,
+    formState.annualRate,
+    formState.tenure,
   ]);
 
   useEffect(() => {
