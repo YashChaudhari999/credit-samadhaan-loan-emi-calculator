@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { AlertCircle, Minus, Plus, RotateCcw } from "lucide-react";
 import {
   MAX_INTEREST_RATE,
@@ -96,15 +97,28 @@ export function CalculatorForm({
   onTenureStep,
   onReset,
 }: CalculatorFormProps) {
+  const [isResetAnimating, setIsResetAnimating] = useState(false);
+
+  useEffect(() => {
+    if (!isResetAnimating) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setIsResetAnimating(false);
+    }, 520);
+    return () => window.clearTimeout(timer);
+  }, [isResetAnimating]);
+
+  const handleResetClick = () => {
+    setIsResetAnimating(true);
+    onReset();
+  };
   const parsedAmountOrNull = parseLoanAmountString(formState.loanAmount);
   const sliderAmount =
     validation.loanAmount.isValid && validation.loanAmount.value !== null
       ? validation.loanAmount.value
       : parsedAmountOrNull !== null
-        ? Math.min(
-            MAX_LOAN_AMOUNT,
-            Math.max(MIN_LOAN_AMOUNT, parsedAmountOrNull)
-          )
+        ? Math.min(MAX_LOAN_AMOUNT, Math.max(MIN_LOAN_AMOUNT, parsedAmountOrNull))
         : MIN_LOAN_AMOUNT;
   const amountSliderPos = amountToSliderPosition(sliderAmount);
   const amountSliderPercent = (amountSliderPos / SLIDER_MAX_TICKS) * 100;
@@ -119,10 +133,7 @@ export function CalculatorForm({
     validation.annualRate.isValid && validation.annualRate.value !== null
       ? validation.annualRate.value
       : formState.annualRate.trim() !== "" && Number.isFinite(parsedRateRaw)
-        ? Math.min(
-            MAX_INTEREST_RATE,
-            Math.max(MIN_INTEREST_RATE, parsedRateRaw)
-          )
+        ? Math.min(MAX_INTEREST_RATE, Math.max(MIN_INTEREST_RATE, parsedRateRaw))
         : MIN_INTEREST_RATE;
   const rateSliderPercent = (sliderRate / MAX_INTEREST_RATE) * 100;
 
@@ -199,8 +210,8 @@ export function CalculatorForm({
   const getTenureHint = (): string => {
     if (!validation.tenure.isValid || validation.tenure.value === null) {
       return formState.tenureUnit === "years"
-        ? "Enter a whole number from 1 to 30 years (maximum 360 months)."
-        : "Enter a whole number from 1 to 360 months (maximum 30 years).";
+        ? "Whole years from 1 to 30 (max 360 months)"
+        : "Whole months from 1 to 360 (max 30 years)";
     }
 
     const totalMonths = convertTenureToMonths(
@@ -209,21 +220,19 @@ export function CalculatorForm({
     );
 
     if (formState.tenureUnit === "years") {
-      return `Converted to ${totalMonths} monthly ${
-        totalMonths === 1 ? "instalment" : "instalments"
-      }.`;
+      return `Equals ${totalMonths} monthly instalments`;
     }
 
     if (totalMonths >= 12) {
-      return `Equivalent to ${formatMonthsToYearsText(totalMonths)}.`;
+      return `Equals ${formatMonthsToYearsText(totalMonths)}`;
     }
 
-    return `${totalMonths} ${totalMonths === 1 ? "month" : "months"} total.`;
+    return `${totalMonths} ${totalMonths === 1 ? "month" : "months"} total`;
   };
 
   return (
     <section
-      className="inputs-panel"
+      className="panel inputs-panel"
       aria-labelledby="calculator-inputs-heading"
     >
       <div className="panel-header">
@@ -232,16 +241,22 @@ export function CalculatorForm({
             Loan parameters
           </h2>
           <p className="panel-subtitle">
-            Enter loan details or adjust the controls below.
+            Enter exact figures or adjust the controls below.
           </p>
         </div>
         <button
           type="button"
-          className="reset-button"
-          onClick={onReset}
+          className={`reset-button ${
+            isResetAnimating ? "reset-button--confirmed" : ""
+          }`}
+          onClick={handleResetClick}
           aria-label="Reset calculator to defaults"
         >
-          <RotateCcw size={14} aria-hidden="true" />
+          <RotateCcw
+            size={14}
+            className={isResetAnimating ? "reset-icon--spinning" : ""}
+            aria-hidden="true"
+          />
           <span>Reset</span>
         </button>
       </div>
@@ -312,12 +327,14 @@ export function CalculatorForm({
             </div>
           </div>
 
-          <div className="range-block">
+          <div
+            className={`range-block ${
+              !validation.loanAmount.isValid ? "range-block--muted" : ""
+            }`}
+          >
             <input
               type="range"
-              className={`range-slider ${
-                !validation.loanAmount.isValid ? "range-slider--muted" : ""
-              }`}
+              className="range-slider"
               min={0}
               max={SLIDER_MAX_TICKS}
               step={1}
@@ -333,7 +350,10 @@ export function CalculatorForm({
               aria-label="Borrowing scale"
               aria-valuetext={formatINR(sliderAmount)}
             />
-            <div id="loan-amount-hint" className="range-bounds">
+            <div
+              id="loan-amount-hint"
+              className="range-bounds"
+            >
               <span>₹1,000</span>
               <span>₹10,00,00,000 (₹10 Cr)</span>
             </div>
@@ -398,12 +418,14 @@ export function CalculatorForm({
             </div>
           </div>
 
-          <div className="range-block">
+          <div
+            className={`range-block ${
+              !validation.annualRate.isValid ? "range-block--muted" : ""
+            }`}
+          >
             <input
               type="range"
-              className={`range-slider ${
-                !validation.annualRate.isValid ? "range-slider--muted" : ""
-              }`}
+              className="range-slider"
               min={MIN_INTEREST_RATE}
               max={MAX_INTEREST_RATE}
               step={0.25}
@@ -417,7 +439,7 @@ export function CalculatorForm({
             />
             <div id="interest-rate-hint" className="range-bounds">
               <span>0%</span>
-              <span>36% (decimals supported)</span>
+              <span>Up to 36% (decimals supported)</span>
             </div>
           </div>
 
@@ -437,6 +459,14 @@ export function CalculatorForm({
             </label>
 
             <div className="unit-toggle" role="group" aria-label="Time unit">
+              <span
+                className={`unit-toggle-thumb ${
+                  formState.tenureUnit === "months"
+                    ? "unit-toggle-thumb--months"
+                    : ""
+                }`}
+                aria-hidden="true"
+              />
               <button
                 type="button"
                 className={`unit-toggle-button ${
@@ -506,12 +536,14 @@ export function CalculatorForm({
             </div>
           </div>
 
-          <div className="range-block">
+          <div
+            className={`range-block ${
+              !validation.tenure.isValid ? "range-block--muted" : ""
+            }`}
+          >
             <input
               type="range"
-              className={`range-slider ${
-                !validation.tenure.isValid ? "range-slider--muted" : ""
-              }`}
+              className="range-slider"
               min={minTenureForUnit}
               max={maxTenureForUnit}
               step={1}
@@ -525,15 +557,12 @@ export function CalculatorForm({
             />
             <div className="range-bounds">
               <span>{formState.tenureUnit === "years" ? "1 year" : "1 month"}</span>
+              <span id="loan-tenure-hint">{getTenureHint()}</span>
               <span>
                 {formState.tenureUnit === "years" ? "30 years" : "360 months"}
               </span>
             </div>
           </div>
-
-          <p id="loan-tenure-hint" className="field-hint">
-            {getTenureHint()}
-          </p>
 
           {validation.tenure.error && (
             <p id="loan-tenure-error" className="field-error" role="alert">

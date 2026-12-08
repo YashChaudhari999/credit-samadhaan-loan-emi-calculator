@@ -32,6 +32,7 @@ export function App() {
   const [formState, setFormState] = useState<CalculatorFormState>(() =>
     createDefaultFormState()
   );
+  const [resetSequence, setResetSequence] = useState(0);
 
   const validation = validateCalculatorInputs(formState);
 
@@ -166,6 +167,7 @@ export function App() {
 
   const handleReset = () => {
     setFormState(createDefaultFormState());
+    setResetSequence((prev) => prev + 1);
   };
 
   return (
@@ -192,7 +194,11 @@ export function App() {
             />
 
             <div className="statement-panel">
-              <ResultCards result={result} validation={validation} />
+              <ResultCards
+                result={result}
+                validation={validation}
+                resetSequence={resetSequence}
+              />
               <LoanSummary result={result} tenureUnit={formState.tenureUnit} />
             </div>
           </div>
