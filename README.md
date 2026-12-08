@@ -2,6 +2,7 @@
 
 A responsive, accessible Loan EMI Calculator built with React, TypeScript, and Vite by **Yash Chaudhari** as a frontend development assessment for **Credit Samadhaan**. All calculations, currency formatting, and input validations execute entirely in the browser.
 
+- **Live Demo (Vercel):** [https://credit-samadhaan-loan-emi-calculato.vercel.app](https://credit-samadhaan-loan-emi-calculato.vercel.app)
 - **GitHub Repository:** [https://github.com/YashChaudhari999/credit-samadhaan-loan-emi-calculator](https://github.com/YashChaudhari999/credit-samadhaan-loan-emi-calculator)
 
 ## Features
