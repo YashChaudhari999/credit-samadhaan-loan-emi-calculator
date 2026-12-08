@@ -26,11 +26,11 @@ src/
   components/
     CalculatorForm.tsx   # Controlled inputs, synced range scales, unit toggle, steppers, and reset
     Footer.tsx           # Estimate disclaimer and project attribution
-    Header.tsx           # Brand gradient header with title, subtitle, and attribution
+    Header.tsx           # Clean compact header with calculator mark, title, and subtitle
     LoanSummary.tsx      # Principal/rate/tenure summary and calculation assumptions
-    ResultCards.tsx      # Ice-blue results card, Monthly EMI hero, split bar, and KPI tiles
+    ResultCards.tsx      # Brand-navy Monthly EMI hero, KPI ledger, and repayment split bar
   styles/
-    calculator.css       # Credit Samadhaan palette theme, sliders, cards, and responsive grid
+    calculator.css       # Credit Samadhaan palette theme, sliders, ledger, and mobile tuning
     global.css           # Brand color tokens, Poppins + Open Sans typography, and focus styles
   test/
     App.test.tsx         # Component and user-interaction tests

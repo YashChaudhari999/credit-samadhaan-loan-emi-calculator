@@ -32,8 +32,8 @@ export function ResultCards({ result, validation }: ResultCardsProps) {
                 Enter valid {invalidFields.join(" and ")} to calculate EMI
               </h2>
               <p className="empty-description">
-                Results pause until all input fields fall within the allowed
-                range.
+                Calculation pauses until all input fields stay within the
+                allowed limits.
               </p>
             </div>
           </div>
@@ -65,6 +65,7 @@ export function ResultCards({ result, validation }: ResultCardsProps) {
 
   return (
     <section className="results-panel" aria-labelledby="results-heading">
+      {/* Sole Bold Focal Anchor: Deep Brand Blue Monthly EMI Banner */}
       <div className="emi-hero" aria-live="polite">
         <div className="emi-hero-top">
           <h2 id="results-heading" className="emi-hero-label">
@@ -80,71 +81,74 @@ export function ResultCards({ result, validation }: ResultCardsProps) {
         </p>
 
         <p className="emi-hero-caption">
-          Payable every month for {result.tenureMonths}{" "}
+          Payable monthly across {result.tenureMonths}{" "}
           {result.tenureMonths === 1 ? "instalment" : "instalments"}
         </p>
-
-        <div
-          className="split-track"
-          role="img"
-          aria-label={`Principal is ${principalShare.toFixed(
-            1
-          )}% and interest is ${interestShare.toFixed(1)}% of total payment`}
-        >
-          <div
-            className="split-principal"
-            style={{ width: `${principalShare}%` }}
-          />
-          <div
-            className="split-interest"
-            style={{ width: `${interestShare}%` }}
-          />
-        </div>
-
-        <div className="split-legend">
-          <div className="split-legend-item">
-            <span
-              className="legend-dot legend-dot--principal"
-              aria-hidden="true"
-            />
-            <span className="split-legend-label">
-              Principal ({principalShare.toFixed(1)}%)
-            </span>
-          </div>
-
-          <div className="split-legend-item">
-            <span
-              className="legend-dot legend-dot--interest"
-              aria-hidden="true"
-            />
-            <span className="split-legend-label">
-              Interest ({interestShare.toFixed(1)}%)
-            </span>
-          </div>
-        </div>
       </div>
 
-      <div className="kpi-grid">
-        <article className="kpi-card">
-          <h3 className="kpi-label">Total Interest</h3>
-          <p
-            className="kpi-value kpi-value--accent"
-            data-testid="total-interest-value"
-          >
-            {formatINR(result.totalInterest)}
-          </p>
-          <p className="kpi-sub">
-            {interestShare.toFixed(1)}% of total repayment
-          </p>
-        </article>
+      {/* Quiet Supporting Breakdown inside Brand-50 Sheet */}
+      <div className="results-body">
+        <div className="kpi-ledger">
+          <article className="kpi-item">
+            <h3 className="kpi-label">Total Interest</h3>
+            <p
+              className="kpi-value kpi-value--accent"
+              data-testid="total-interest-value"
+            >
+              {formatINR(result.totalInterest)}
+            </p>
+            <p className="kpi-sub">Total interest over loan term</p>
+          </article>
 
-        <article className="kpi-card">
-          <h3 className="kpi-label">Total Payment</h3>
-          <p className="kpi-value" data-testid="total-payment-value">
-            {formatINR(result.totalPayment)}
-          </p>
-          <p className="kpi-sub">Principal plus total interest</p>
-        </article>
+          <article className="kpi-item">
+            <h3 className="kpi-label">Total Payment</h3>
+            <p className="kpi-value" data-testid="total-payment-value">
+              {formatINR(result.totalPayment)}
+            </p>
+            <p className="kpi-sub">Principal plus total interest</p>
+          </article>
+        </div>
+
+        <div className="split-meter">
+          <div
+            className="split-track"
+            role="img"
+            aria-label={`Principal is ${principalShare.toFixed(
+              1
+            )}% and interest is ${interestShare.toFixed(1)}% of total payment`}
+          >
+            <div
+              className="split-principal"
+              style={{ width: `${principalShare}%` }}
+            />
+            <div
+              className="split-interest"
+              style={{ width: `${interestShare}%` }}
+            />
+          </div>
+
+          <div className="split-legend">
+            <div className="split-legend-item">
+              <span
+                className="legend-dot legend-dot--principal"
+                aria-hidden="true"
+              />
+              <span className="split-legend-label">
+                Principal ({principalShare.toFixed(1)}%)
+              </span>
+            </div>
+
+            <div className="split-legend-item">
+              <span
+                className="legend-dot legend-dot--interest"
+                aria-hidden="true"
+              />
+              <span className="split-legend-label">
+                Interest ({interestShare.toFixed(1)}%)
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
