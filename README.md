@@ -1,6 +1,8 @@
 # Loan EMI Calculator
 
-A responsive, accessible Loan EMI Calculator built with React, TypeScript, and Vite as a frontend development assessment for **Credit Samadhaan**. All calculations, currency formatting, and input validations execute entirely in the browser.
+A responsive, accessible Loan EMI Calculator built with React, TypeScript, and Vite by **Yash Chaudhari** as a frontend development assessment for **Credit Samadhaan**. All calculations, currency formatting, and input validations execute entirely in the browser.
+
+- **GitHub Repository:** [https://github.com/YashChaudhari999/credit-samadhaan-loan-emi-calculator](https://github.com/YashChaudhari999/credit-samadhaan-loan-emi-calculator)
 
 ## Features
 
@@ -127,4 +129,4 @@ npm test
 
 Displayed EMI, total interest, and total repayment figures are estimates for informational purposes only. Actual lender terms, interest rates, processing fees, and repayment schedules may differ.
 
-*Frontend assessment project for Credit Samadhaan.*
+*Built by Yash Chaudhari — Frontend assessment project for Credit Samadhaan.*

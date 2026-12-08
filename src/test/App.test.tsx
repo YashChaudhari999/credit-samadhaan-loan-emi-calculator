@@ -10,6 +10,13 @@ describe("Loan EMI Calculator UI", () => {
     expect(
       screen.getByRole("heading", { name: /loan emi calculator/i })
     ).toBeInTheDocument();
+    expect(screen.getByText(/yash chaudhari/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /github repository/i })
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/YashChaudhari999/credit-samadhaan-loan-emi-calculator"
+    );
 
     expect(screen.getByLabelText(/loan amount/i)).toHaveValue("5,00,000");
     expect(screen.getByLabelText(/annual interest rate/i)).toHaveValue("8.5");
