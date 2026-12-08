@@ -197,6 +197,7 @@ export function App() {
               <ResultCards
                 result={result}
                 validation={validation}
+                tenureUnit={formState.tenureUnit}
                 resetSequence={resetSequence}
               />
               <LoanSummary result={result} tenureUnit={formState.tenureUnit} />

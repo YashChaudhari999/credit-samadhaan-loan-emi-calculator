@@ -24,11 +24,12 @@ A responsive, accessible Loan EMI Calculator built with React, TypeScript, and V
 ```text
 src/
   components/
-    CalculatorForm.tsx   # Controlled inputs, synced range scales, sliding toggle, steppers, and reset
-    Footer.tsx           # Estimate disclaimer and project attribution
-    Header.tsx           # Brand gradient header with title, subtitle, and attribution
-    LoanSummary.tsx      # Principal/rate/tenure summary and calculation assumptions
-    ResultCards.tsx      # Ice-blue results card, animated EMI hero, split bar, and KPI tiles
+    CalculatorForm.tsx    # Controlled inputs, synced range scales, sliding toggle, steppers, and reset
+    CopySummaryButton.tsx # Animated copy-to-clipboard quote pill button (Swap + Shine)
+    Footer.tsx            # Estimate disclaimer and project attribution
+    Header.tsx            # Brand gradient header with animated calculator emblem
+    LoanSummary.tsx       # Loan summary, assumptions, and collapsible annual repayment schedule
+    ResultCards.tsx       # Ice-blue results card, animated EMI hero, split bar, and KPI tiles
   hooks/
     useAnimatedNumber.ts # Reduced-motion-aware requestAnimationFrame numeric interpolation
   styles/

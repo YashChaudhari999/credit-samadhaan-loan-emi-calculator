@@ -3,7 +3,11 @@ import {
   MAX_TENURE_MONTHS,
   MIN_LOAN_AMOUNT,
 } from "../types/calculator";
-import { calculateEmi, convertTenureToMonths } from "../utils/emi";
+import {
+  calculateAmortizationSchedule,
+  calculateEmi,
+  convertTenureToMonths,
+} from "../utils/emi";
 
 describe("calculateEmi & tenure conversion", () => {
   it("calculates EMI, total interest, and total payment for ₹5,00,000 at 8.5% over 60 months", () => {
@@ -113,5 +117,35 @@ describe("calculateEmi & tenure conversion", () => {
     expect(() =>
       calculateEmi({ principal: 500_000, annualRate: 8.5, tenureMonths: 12.5 })
     ).toThrow();
+  });
+
+  it("builds an annual amortization schedule that reconciles principal, interest, and zero balance", () => {
+    const schedule = calculateAmortizationSchedule({
+      principal: 500_000,
+      annualRate: 8.5,
+      tenureMonths: 18,
+    });
+
+    expect(schedule).toHaveLength(2);
+    expect(schedule[0].monthsInPeriod).toBe(12);
+    expect(schedule[1].monthsInPeriod).toBe(6);
+    expect(schedule[1].closingBalance).toBe(0);
+
+    const totalPrincipalPaid = schedule.reduce(
+      (sum, row) => sum + row.principalPaid,
+      0
+    );
+    const totalInterestPaid = schedule.reduce(
+      (sum, row) => sum + row.interestPaid,
+      0
+    );
+    const emiSummary = calculateEmi({
+      principal: 500_000,
+      annualRate: 8.5,
+      tenureMonths: 18,
+    });
+
+    expect(totalPrincipalPaid).toBeCloseTo(500_000, 6);
+    expect(totalInterestPaid).toBeCloseTo(emiSummary.totalInterest, 6);
   });
 });

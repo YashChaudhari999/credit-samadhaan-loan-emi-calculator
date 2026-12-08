@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Minus, Plus, RotateCcw } from "lucide-react";
 import {
   MAX_INTEREST_RATE,
@@ -98,6 +98,60 @@ export function CalculatorForm({
   onReset,
 }: CalculatorFormProps) {
   const [isResetAnimating, setIsResetAnimating] = useState(false);
+  const [shakeFields, setShakeFields] = useState({
+    loanAmount: false,
+    annualRate: false,
+    tenure: false,
+  });
+
+  const prevValidRef = useRef({
+    loanAmount: validation.loanAmount.isValid,
+    annualRate: validation.annualRate.isValid,
+    tenure: validation.tenure.isValid,
+  });
+
+  useEffect(() => {
+    const prev = prevValidRef.current;
+    const newlyInvalid = {
+      loanAmount: prev.loanAmount && !validation.loanAmount.isValid,
+      annualRate: prev.annualRate && !validation.annualRate.isValid,
+      tenure: prev.tenure && !validation.tenure.isValid,
+    };
+
+    prevValidRef.current = {
+      loanAmount: validation.loanAmount.isValid,
+      annualRate: validation.annualRate.isValid,
+      tenure: validation.tenure.isValid,
+    };
+
+    if (
+      !newlyInvalid.loanAmount &&
+      !newlyInvalid.annualRate &&
+      !newlyInvalid.tenure
+    ) {
+      return;
+    }
+
+    setShakeFields((current) => ({
+      loanAmount: current.loanAmount || newlyInvalid.loanAmount,
+      annualRate: current.annualRate || newlyInvalid.annualRate,
+      tenure: current.tenure || newlyInvalid.tenure,
+    }));
+
+    const timer = window.setTimeout(() => {
+      setShakeFields({
+        loanAmount: false,
+        annualRate: false,
+        tenure: false,
+      });
+    }, 420);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    validation.loanAmount.isValid,
+    validation.annualRate.isValid,
+    validation.tenure.isValid,
+  ]);
 
   useEffect(() => {
     if (!isResetAnimating) {
@@ -105,7 +159,7 @@ export function CalculatorForm({
     }
     const timer = window.setTimeout(() => {
       setIsResetAnimating(false);
-    }, 520);
+    }, 1100);
     return () => window.clearTimeout(timer);
   }, [isResetAnimating]);
 
@@ -257,7 +311,20 @@ export function CalculatorForm({
             className={isResetAnimating ? "reset-icon--spinning" : ""}
             aria-hidden="true"
           />
-          <span>Reset</span>
+          <span className="swap-label-stack">
+            <span className="swap-label-sizer" aria-hidden="true">
+              Reset
+            </span>
+            <span className="swap-label-sizer" aria-hidden="true">
+              Restored
+            </span>
+            <span
+              key={isResetAnimating ? "restored" : "reset"}
+              className="swap-label-active"
+            >
+              {isResetAnimating ? "Restored" : "Reset"}
+            </span>
+          </span>
         </button>
       </div>
 
@@ -282,7 +349,7 @@ export function CalculatorForm({
           <div
             className={`input-control ${
               validation.loanAmount.error ? "input-control--invalid" : ""
-            }`}
+            } ${shakeFields.loanAmount ? "input-control--shake" : ""}`}
           >
             <span className="input-symbol" aria-hidden="true">
               ₹
@@ -379,7 +446,7 @@ export function CalculatorForm({
           <div
             className={`input-control ${
               validation.annualRate.error ? "input-control--invalid" : ""
-            }`}
+            } ${shakeFields.annualRate ? "input-control--shake" : ""}`}
           >
             <input
               id="interest-rate"
@@ -497,7 +564,7 @@ export function CalculatorForm({
           <div
             className={`input-control ${
               validation.tenure.error ? "input-control--invalid" : ""
-            }`}
+            } ${shakeFields.tenure ? "input-control--shake" : ""}`}
           >
             <input
               id="loan-tenure"

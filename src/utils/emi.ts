@@ -1,4 +1,5 @@
 import type {
+  AmortizationYearRow,
   EmiCalculationInput,
   EmiCalculationResult,
   TenureUnit,
@@ -88,4 +89,54 @@ export function calculateEmi({
     annualRate,
     tenureMonths,
   };
+}
+
+/**
+ * Generates an annual reducing-balance amortization summary using full internal
+ * precision across every monthly instalment.
+ */
+export function calculateAmortizationSchedule(
+  input: EmiCalculationInput
+): AmortizationYearRow[] {
+  const { monthlyEmi, principal, annualRate, tenureMonths } =
+    calculateEmi(input);
+  const monthlyRate = annualRate === 0 ? 0 : annualRate / 12 / 100;
+
+  const schedule: AmortizationYearRow[] = [];
+  let balance = principal;
+  let periodOpening = principal;
+  let periodPrincipal = 0;
+  let periodInterest = 0;
+  let monthsInPeriod = 0;
+
+  for (let month = 1; month <= tenureMonths; month++) {
+    const interestForMonth = monthlyRate === 0 ? 0 : balance * monthlyRate;
+    const principalForMonth =
+      month === tenureMonths ? balance : monthlyEmi - interestForMonth;
+    const nextBalance =
+      month === tenureMonths ? 0 : Math.max(0, balance - principalForMonth);
+
+    periodInterest += interestForMonth;
+    periodPrincipal += principalForMonth;
+    monthsInPeriod += 1;
+    balance = nextBalance;
+
+    if (month % 12 === 0 || month === tenureMonths) {
+      schedule.push({
+        year: Math.ceil(month / 12),
+        monthsInPeriod,
+        openingBalance: periodOpening,
+        principalPaid: periodPrincipal,
+        interestPaid: periodInterest,
+        closingBalance: nextBalance,
+      });
+
+      periodOpening = nextBalance;
+      periodPrincipal = 0;
+      periodInterest = 0;
+      monthsInPeriod = 0;
+    }
+  }
+
+  return schedule;
 }

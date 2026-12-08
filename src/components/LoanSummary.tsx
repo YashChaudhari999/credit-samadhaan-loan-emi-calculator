@@ -1,6 +1,8 @@
-import { Info } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, Info } from "lucide-react";
 import type { EmiCalculationResult, TenureUnit } from "../types/calculator";
 import { formatINR } from "../utils/currency";
+import { calculateAmortizationSchedule } from "../utils/emi";
 
 interface LoanSummaryProps {
   result: EmiCalculationResult | null;
@@ -27,11 +29,19 @@ function formatTenureSummary(tenureMonths: number, unit: TenureUnit): string {
 }
 
 export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
+  const [isScheduleOpen, setIsScheduleOpen] = useState(false);
+
+  const schedule =
+    result && isScheduleOpen
+      ? calculateAmortizationSchedule({
+          principal: result.principal,
+          annualRate: result.annualRate,
+          tenureMonths: result.tenureMonths,
+        })
+      : [];
+
   return (
-    <section
-      className="summary-band"
-      aria-labelledby="summary-heading"
-    >
+    <section className="summary-band" aria-labelledby="summary-heading">
       <h2 id="summary-heading" className="summary-heading">
         Loan summary &amp; assumptions
       </h2>
@@ -71,6 +81,87 @@ export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
           INR figures are rounded to two decimal places.
         </p>
       </div>
+
+      {result && (
+        <div className="schedule-disclosure">
+          <button
+            type="button"
+            className="schedule-toggle"
+            aria-expanded={isScheduleOpen}
+            aria-controls="amortization-schedule-panel"
+            onClick={() => setIsScheduleOpen((prev) => !prev)}
+          >
+            <span className="swap-label-stack">
+              <span className="swap-label-sizer" aria-hidden="true">
+                View year-by-year schedule
+              </span>
+              <span className="swap-label-sizer" aria-hidden="true">
+                Hide year-by-year schedule
+              </span>
+              <span
+                key={isScheduleOpen ? "hide" : "show"}
+                className="swap-label-active"
+              >
+                {isScheduleOpen
+                  ? "Hide year-by-year schedule"
+                  : "View year-by-year schedule"}
+              </span>
+            </span>
+            <ChevronDown
+              size={16}
+              className={`schedule-chevron ${
+                isScheduleOpen ? "schedule-chevron--open" : ""
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+
+          <div
+            id="amortization-schedule-panel"
+            className={`disclosure-panel ${
+              isScheduleOpen ? "disclosure-panel--open" : ""
+            }`}
+            aria-hidden={!isScheduleOpen}
+          >
+            <div className="disclosure-inner">
+              {isScheduleOpen && (
+                <div className="schedule-table-wrap">
+                  <table className="schedule-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Year</th>
+                        <th scope="col">Principal</th>
+                        <th scope="col">Interest</th>
+                        <th scope="col">Closing balance</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {schedule.map((row) => (
+                        <tr key={row.year}>
+                          <td>
+                            Year {row.year}
+                            {row.monthsInPeriod < 12 && (
+                              <span className="schedule-months-note">
+                                {" "}
+                                ({row.monthsInPeriod}m)
+                              </span>
+                            )}
+                          </td>
+                          <td>{formatINR(row.principalPaid)}</td>
+                          <td className="schedule-interest-cell">
+                            {formatINR(row.interestPaid)}
+                          </td>
+                          <td>{formatINR(row.closingBalance)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

@@ -3,18 +3,22 @@ import { useAnimatedNumber } from "../hooks/useAnimatedNumber";
 import type {
   CalculatorValidationResult,
   EmiCalculationResult,
+  TenureUnit,
 } from "../types/calculator";
 import { formatINR } from "../utils/currency";
+import { CopySummaryButton } from "./CopySummaryButton";
 
 interface ResultCardsProps {
   result: EmiCalculationResult | null;
   validation: CalculatorValidationResult;
+  tenureUnit: TenureUnit;
   resetSequence: number;
 }
 
 export function ResultCards({
   result,
   validation,
+  tenureUnit,
   resetSequence,
 }: ResultCardsProps) {
   const animatedEmi = useAnimatedNumber(result ? result.monthlyEmi : null);
@@ -83,14 +87,19 @@ export function ResultCards({
 
   return (
     <section className="results-panel" aria-labelledby="results-heading">
+      <div className="results-beam" aria-hidden="true" />
       <div className="emi-hero" aria-live="polite">
         <div className="emi-hero-top">
-          <h2 id="results-heading" className="emi-hero-label">
-            Monthly EMI
-          </h2>
-          <span className="emi-hero-icon" aria-hidden="true">
-            <IndianRupee size={16} />
-          </span>
+          <div className="emi-hero-heading-group">
+            <span className="emi-hero-icon" aria-hidden="true">
+              <IndianRupee size={15} />
+            </span>
+            <h2 id="results-heading" className="emi-hero-label">
+              Monthly EMI
+            </h2>
+          </div>
+
+          <CopySummaryButton result={result} tenureUnit={tenureUnit} />
         </div>
 
         <p

@@ -166,4 +166,27 @@ describe("Loan EMI Calculator UI", () => {
     fireEvent.change(rateSlider, { target: { value: "10" } });
     expect(screen.getByLabelText(/annual interest rate/i)).toHaveValue("10");
   });
+
+  it("toggles the year-by-year repayment schedule and handles copy summary action", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const scheduleToggle = screen.getByRole("button", {
+      name: /view year-by-year schedule/i,
+    });
+    expect(scheduleToggle).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(scheduleToggle);
+    expect(scheduleToggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Year 1")).toBeInTheDocument();
+    expect(screen.getByText("Year 5")).toBeInTheDocument();
+
+    const copyButton = screen.getByRole("button", {
+      name: /copy loan emi summary/i,
+    });
+    await user.click(copyButton);
+    expect(
+      screen.getByRole("button", { name: /copied loan emi summary/i })
+    ).toBeInTheDocument();
+  });
 });

@@ -36,6 +36,15 @@ export interface EmiCalculationResult {
   tenureMonths: number;
 }
 
+export interface AmortizationYearRow {
+  year: number;
+  monthsInPeriod: number;
+  openingBalance: number;
+  principalPaid: number;
+  interestPaid: number;
+  closingBalance: number;
+}
+
 export const MIN_LOAN_AMOUNT = 1_000;
 export const MAX_LOAN_AMOUNT = 100_000_000; // ₹10 crore (10,00,00,000)
 export const DEFAULT_LOAN_AMOUNT = 500_000; // ₹5,00,000
