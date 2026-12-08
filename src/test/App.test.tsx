@@ -28,6 +28,13 @@ describe("Loan EMI Calculator UI", () => {
     expect(screen.getByTestId("total-payment-value")).toHaveTextContent(
       "₹6,15,495.94"
     );
+    expect(screen.getByTestId("summary-principal")).toHaveTextContent(
+      "₹5,00,000.00"
+    );
+    expect(screen.getByTestId("summary-rate")).toHaveTextContent("8.5% p.a.");
+    expect(screen.getByTestId("summary-tenure")).toHaveTextContent(
+      "5 years (60 months)"
+    );
   });
 
   it("recalculates immediately when valid inputs and tenure unit are updated", async () => {

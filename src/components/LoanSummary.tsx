@@ -29,29 +29,29 @@ function formatTenureSummary(tenureMonths: number, unit: TenureUnit): string {
 export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
   return (
     <section
-      className="card summary-card"
+      className="sheet summary-sheet"
       aria-labelledby="summary-heading"
     >
-      <h2 id="summary-heading" className="card-title">
-        Loan Summary &amp; Assumptions
+      <h2 id="summary-heading" className="sheet-title">
+        Loan summary and assumptions
       </h2>
 
       {result ? (
-        <dl className="summary-list">
-          <div className="summary-item">
-            <dt className="summary-term">Principal Loan Amount</dt>
+        <dl className="summary-grid">
+          <div className="summary-cell">
+            <dt className="summary-term">Principal amount</dt>
             <dd className="summary-detail" data-testid="summary-principal">
               {formatINR(result.principal)}
             </dd>
           </div>
-          <div className="summary-item">
-            <dt className="summary-term">Annual Interest Rate</dt>
+          <div className="summary-cell">
+            <dt className="summary-term">Annual interest rate</dt>
             <dd className="summary-detail" data-testid="summary-rate">
               {result.annualRate}% p.a.
             </dd>
           </div>
-          <div className="summary-item">
-            <dt className="summary-term">Loan Tenure</dt>
+          <div className="summary-cell">
+            <dt className="summary-term">Loan tenure</dt>
             <dd className="summary-detail" data-testid="summary-tenure">
               {formatTenureSummary(result.tenureMonths, tenureUnit)}
             </dd>
@@ -59,23 +59,17 @@ export function LoanSummary({ result, tenureUnit }: LoanSummaryProps) {
         </dl>
       ) : (
         <p className="summary-empty-note">
-          Enter valid loan inputs above to view the loan parameter summary.
+          Loan summary will display once all input fields are valid.
         </p>
       )}
 
-      <div className="assumptions-box">
-        <Info size={17} className="assumptions-icon" aria-hidden="true" />
-        <div className="assumptions-copy">
-          <p>
-            <strong>Calculation assumptions:</strong> This calculator assumes a
-            fixed annual interest rate with equal monthly instalments under a
-            monthly reducing-balance schedule.
-          </p>
-          <p>
-            Intermediate values stay at full precision internally and monetary
-            outputs are rounded to two decimal places for display only.
-          </p>
-        </div>
+      <div className="assumptions-note">
+        <Info size={16} className="assumptions-icon" aria-hidden="true" />
+        <p className="assumptions-text">
+          Assumes a fixed annual interest rate and monthly reducing-balance
+          repayments. Intermediate calculations run at full precision and
+          displayed INR figures are rounded to two decimal places.
+        </p>
       </div>
     </section>
   );

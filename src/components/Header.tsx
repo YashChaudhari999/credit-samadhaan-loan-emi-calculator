@@ -6,19 +6,19 @@ export function Header() {
       <div className="container header-inner">
         <div className="header-brand">
           <div className="brand-icon" aria-hidden="true">
-            <Calculator size={24} strokeWidth={2.1} />
+            <Calculator size={22} strokeWidth={2.1} />
           </div>
-          <div>
-            <p className="header-eyebrow">
-              Frontend assessment project for Credit Samadhaan
-            </p>
+          <div className="header-copy">
             <h1 className="header-title">Loan EMI Calculator</h1>
             <p className="header-subtitle">
-              Plan your borrowing with instant monthly instalment, interest
-              cost, and total repayment estimates in INR.
+              Estimate your monthly instalment, interest cost, and total
+              repayment in Indian Rupees.
             </p>
           </div>
         </div>
+        <p className="header-attribution">
+          Frontend assessment project for Credit Samadhaan
+        </p>
       </div>
     </header>
   );

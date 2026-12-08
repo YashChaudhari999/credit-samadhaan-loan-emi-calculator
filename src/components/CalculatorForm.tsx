@@ -124,8 +124,8 @@ export function CalculatorForm({
   const getTenureHint = (): string => {
     const baseRange =
       formState.tenureUnit === "years"
-        ? "1 to 30 years (max 360 months)"
-        : "1 to 360 months (max 30 years)";
+        ? "Enter 1 to 30 years (up to 360 months)"
+        : "Enter 1 to 360 months (up to 30 years)";
 
     if (!validation.tenure.isValid || validation.tenure.value === null) {
       return baseRange;
@@ -137,11 +137,11 @@ export function CalculatorForm({
     );
 
     if (formState.tenureUnit === "years") {
-      return `${baseRange} · ${totalMonths} months total`;
+      return `${baseRange}, equal to ${totalMonths} months`;
     }
 
     if (totalMonths >= 12) {
-      return `${baseRange} · ${formatMonthsToYearsText(totalMonths)}`;
+      return `${baseRange}, equal to ${formatMonthsToYearsText(totalMonths)}`;
     }
 
     return baseRange;
@@ -149,16 +149,16 @@ export function CalculatorForm({
 
   return (
     <section
-      className="card calculator-card"
+      className="sheet calculator-sheet"
       aria-labelledby="calculator-inputs-heading"
     >
-      <div className="card-header">
+      <div className="sheet-header">
         <div>
-          <h2 id="calculator-inputs-heading" className="card-title">
-            Loan Parameters
+          <h2 id="calculator-inputs-heading" className="sheet-title">
+            Loan parameters
           </h2>
-          <p className="card-subtitle">
-            Enter loan amount, annual rate, and tenure to compute EMI.
+          <p className="sheet-subtitle">
+            Adjust amount, rate, or tenure to recalculate immediately.
           </p>
         </div>
         <button
@@ -177,14 +177,13 @@ export function CalculatorForm({
         onSubmit={(event) => event.preventDefault()}
         noValidate
       >
-        {/* Loan Amount */}
         <div className="form-field">
           <div className="field-label-row">
             <label htmlFor="loan-amount" className="field-label">
               Loan amount
             </label>
             {loanMagnitude && (
-              <span className="field-badge" aria-live="polite">
+              <span className="field-readout" aria-live="polite">
                 {loanMagnitude}
               </span>
             )}
@@ -218,7 +217,9 @@ export function CalculatorForm({
                 className="stepper-button"
                 onClick={() => onLoanAmountStep(-1)}
                 disabled={isAmountAtMin}
-                aria-label={`Decrease by ₹${formatIndianNumber(decreaseAmountStep)}`}
+                aria-label={`Decrease by ₹${formatIndianNumber(
+                  decreaseAmountStep
+                )}`}
               >
                 <Minus size={15} aria-hidden="true" />
               </button>
@@ -227,7 +228,9 @@ export function CalculatorForm({
                 className="stepper-button"
                 onClick={() => onLoanAmountStep(1)}
                 disabled={isAmountAtMax}
-                aria-label={`Increase by ₹${formatIndianNumber(increaseAmountStep)}`}
+                aria-label={`Increase by ₹${formatIndianNumber(
+                  increaseAmountStep
+                )}`}
               >
                 <Plus size={15} aria-hidden="true" />
               </button>
@@ -235,28 +238,23 @@ export function CalculatorForm({
           </div>
 
           <p id="loan-amount-hint" className="field-hint">
-            Enter ₹1,000 to ₹10,00,00,000 (₹10 crore)
+            Between ₹1,000 and ₹10,00,00,000 (₹10 crore)
           </p>
 
           {validation.loanAmount.error && (
-            <p
-              id="loan-amount-error"
-              className="field-error"
-              role="alert"
-            >
+            <p id="loan-amount-error" className="field-error" role="alert">
               <AlertCircle size={15} aria-hidden="true" />
               <span>{validation.loanAmount.error}</span>
             </p>
           )}
         </div>
 
-        {/* Annual Interest Rate */}
         <div className="form-field">
           <div className="field-label-row">
             <label htmlFor="interest-rate" className="field-label">
               Annual interest rate
             </label>
-            <span className="field-unit-tag">p.a.</span>
+            <span className="field-meta">Per annum</span>
           </div>
 
           <div
@@ -302,33 +300,24 @@ export function CalculatorForm({
           </div>
 
           <p id="interest-rate-hint" className="field-hint">
-            0% to 36% per annum (supports up to 2 decimal places, e.g., 8.50%)
+            0% to 36% per annum (supports decimals like 8.50%)
           </p>
 
           {validation.annualRate.error && (
-            <p
-              id="interest-rate-error"
-              className="field-error"
-              role="alert"
-            >
+            <p id="interest-rate-error" className="field-error" role="alert">
               <AlertCircle size={15} aria-hidden="true" />
               <span>{validation.annualRate.error}</span>
             </p>
           )}
         </div>
 
-        {/* Loan Tenure */}
         <div className="form-field">
           <div className="field-label-row field-label-row--wrap">
             <label htmlFor="loan-tenure" className="field-label">
               Loan tenure
             </label>
 
-            <div
-              className="unit-toggle"
-              role="group"
-              aria-label="Time unit"
-            >
+            <div className="unit-toggle" role="group" aria-label="Time unit">
               <button
                 type="button"
                 className={`unit-toggle-button ${

@@ -28,10 +28,10 @@ src/
     Footer.tsx           # Estimate disclaimer and project attribution
     Header.tsx           # Page header with icon, title, and subtitle
     LoanSummary.tsx      # Principal/rate/tenure summary and calculation assumptions
-    ResultCards.tsx      # Monthly EMI, Total Interest, Total Payment cards, and ratio bar
+    ResultCards.tsx      # Monthly EMI statement hero, interest/payment ledger, and composition bar
   styles/
-    calculator.css       # Component layout, responsive grid, states, and mobile refinements
-    global.css           # Design tokens, typography, reset, and focus styles
+    calculator.css       # Ledger sheet layout, responsive grid, states, and mobile refinements
+    global.css           # Design tokens, Plus Jakarta Sans typography, reset, and focus styles
   test/
     App.test.tsx         # Component and user-interaction tests
     currency.test.ts     # INR formatting and strict currency string parsing tests
