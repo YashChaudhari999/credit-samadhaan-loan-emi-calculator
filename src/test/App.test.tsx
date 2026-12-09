@@ -258,4 +258,17 @@ describe("Loan EMI Calculator UI", () => {
     await user.click(screen.getByRole("button", { name: /^years$/i }));
     expect(tenureInput).toHaveValue("30");
   });
+
+  it("tracks pointer vs keyboard modality so button clicks avoid focus-outline flashes", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(
+      screen.getByRole("button", { name: /increase by ₹25,000/i })
+    );
+    expect(document.documentElement.dataset.interaction).toBe("pointer");
+
+    await user.tab();
+    expect(document.documentElement.dataset.interaction).toBe("keyboard");
+  });
 });

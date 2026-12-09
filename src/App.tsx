@@ -37,6 +37,40 @@ export function App() {
   const [resetSequence, setResetSequence] = useState(0);
   const isLoanAmountFocusedRef = useRef(false);
 
+  // Distinguish pointer clicks/taps from keyboard navigation so pointer presses never
+  // flash a blue focus outline while Tab/arrow-key navigation stays clearly outlined.
+  useEffect(() => {
+    const root = document.documentElement;
+    const markPointer = () => {
+      root.dataset.interaction = "pointer";
+    };
+    const markKeyboard = (event: KeyboardEvent) => {
+      if (
+        event.key === "Tab" ||
+        event.key.startsWith("Arrow") ||
+        event.key === "Home" ||
+        event.key === "End"
+      ) {
+        root.dataset.interaction = "keyboard";
+      }
+    };
+
+    window.addEventListener("pointerdown", markPointer, true);
+    window.addEventListener("mousedown", markPointer, true);
+    window.addEventListener("touchstart", markPointer, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("keydown", markKeyboard, true);
+
+    return () => {
+      window.removeEventListener("pointerdown", markPointer, true);
+      window.removeEventListener("mousedown", markPointer, true);
+      window.removeEventListener("touchstart", markPointer, true);
+      window.removeEventListener("keydown", markKeyboard, true);
+    };
+  }, []);
+
   const validation = validateCalculatorInputs(formState);
 
   const result =
